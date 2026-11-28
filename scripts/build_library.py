@@ -43,6 +43,7 @@ SHELVES = {"general": "🌍", "history": "🏛️", "geography": "🗺️", "sci
 # Two tabs, as in the miniapp (owner decision 2026-11-16, option C): "Trivia" holds Open Trivia DB's seven shelves,
 # "Curious Questions" holds MKQA alone and lists its topics where the other tab lists shelves (#mkqa-<topic>).
 CURIOUS = "mkqa"
+SYNTHETIC = "synthetic"  # questions QuizJet wrote itself: no outside source to credit, shown as "© QuizJet"
 # MKQA's topics are English labels in the bundle; each has an icon and an "lbTopic_<id>" copy key.
 TOPICS = {"Songs & Singers": ("songs", "🎤"), "Movies": ("movies", "🎬"), "TV Shows": ("tv", "📺"),
           "History & Government": ("history", "🏛️"), "General Knowledge": ("general", "💡"),
@@ -74,7 +75,7 @@ def load_library(path: Path | None = None) -> tuple[dict[str, dict], list[dict]]
             p["shelf"] not in SHELVES and f"unknown shelf {p['shelf']!r}",
             p["shelf"] == CURIOUS and p["topic"] not in TOPICS and f"unknown {CURIOUS} topic {p['topic']!r}",
             p["difficulty"] not in LEVELS and f"unknown difficulty {p['difficulty']!r}",
-            p["source"] not in sources and f"unknown source {p['source']!r}",
+            p["source"] not in sources and p["source"] != SYNTHETIC and f"unknown source {p['source']!r}",
             not p["questions"] and "no questions",
             any(len(q["o"]) < 2 or not (isinstance(q["a"], int) and 0 <= q["a"] < len(q["o"])) for q in p["questions"]) and "bad answer index",
         ]
@@ -116,19 +117,21 @@ def facts(pack: dict, c: dict) -> str:
 
 
 def attribution(sources: dict, keys: list[str], c: dict) -> str:
-    links = ", ".join(
+    links = [
         f'<a href="{e(s["url"])}" rel="noopener noreferrer">{e(s["name"])}</a>'
         f' (<a href="{e(s["licenseUrl"])}" rel="license noopener noreferrer">{e(s["license"])}</a>)'
-        for s in (sources[k] for k in sorted(set(keys)))
-    )
-    return e(c["lbSource"]).replace("{0}", links)
+        for s in (sources[k] for k in sorted(set(keys)) if k in sources)
+    ] + (["© QuizJet"] if SYNTHETIC in keys else [])
+    return e(c["lbSource"]).replace("{0}", ", ".join(links))
 
 
-def chips(name: str, values: list[tuple[str, str]], c: dict) -> str:
-    """A filter row (All + values), like the miniapp's; a row with one value filters nothing and is left out."""
+def chips(name: str, values: list[tuple[str, str, list[str]]], c: dict) -> str:
+    """A filter row (All + values), like the miniapp's; a row with one value filters nothing and is left out. Each value
+    names the quiz languages that have it (data-l): assets/library.js shows only the chosen language's values."""
     if len(values) < 2:
         return ""
-    buttons = "".join(f'<button type="button" data-v="{e(v)}" aria-pressed="false">{e(label)}</button>' for v, label in values)
+    buttons = "".join(f'<button type="button" data-v="{e(v)}" data-l="{e(" ".join(langs))}" aria-pressed="false">{e(label)}</button>'
+                      for v, label, langs in values)
     return (f'        <div class="discover-filter lb-chips" data-f="{name}" role="group"><button type="button" data-v="" aria-pressed="true">'
             f'{e(c["lbAll"])}</button>{buttons}</div>\n')
 
@@ -150,7 +153,8 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
         picker = (f'      <div class="discover-controls" id="lb-langs" hidden><label for="lb-lang">{e(c["lbQuizLang"])} '
                   f'<select id="lb-lang">{options}</select></label></div>\n')
     def section(sid: str, tab: str, icon: str, name: str, mine: list[dict], up: str, topic_filter: bool) -> tuple[str, str]:
-        levels = [(lv, c[LEVELS[lv]]) for lv in LEVELS if any(p["difficulty"] == lv for p in mine)]
+        langs = lambda key, v: sorted({p["language"] for p in mine if p[key] == v})
+        levels = [(lv, c[LEVELS[lv]], langs("difficulty", lv)) for lv in LEVELS if any(p["difficulty"] == lv for p in mine)]
         topics = list(dict.fromkeys(p["topic"] for p in mine)) if topic_filter else []
         rows = "".join(
             f'          <li data-lang="{e(p["language"])}" data-level="{e(p["difficulty"])}" data-topic="{e(p["topic"])}">'
@@ -165,7 +169,7 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
             f'      <section class="lb-shelf" id="{sid}" data-tab="{tab}">\n'
             f'        <p class="quiz-back lb-up" hidden><a href="#{up}">{back} {e(c["navLibrary"])}</a></p>\n'
             f'        <h2><span aria-hidden="true">{icon}</span> {e(name)}</h2>\n'
-            f'{chips("level", levels, c)}{chips("topic", [(t, t) for t in topics], c)}'
+            f'{chips("level", levels, c)}{chips("topic", [(t, t, langs("topic", t)) for t in topics], c)}'
             f'        <ul class="quiz-list">\n{rows}        </ul>\n'
             f'        <p class="discover-empty" hidden>{e(c["lbNoneHere"])}</p>\n'
             "      </section>\n"
@@ -191,10 +195,11 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
                 + "".join(f'<button type="button" role="tab" data-tab="{t}" aria-selected="false">{e(c[k])}<small></small></button>'
                           for t, k in (("trivia", "lbTabTrivia"), ("curious", "lbShelf_" + CURIOUS)))
                 + "</div>\n")
+    # One credit per tab and quiz language: Turkish packs written by QuizJet must not show Open Trivia DB's credit.
     credits = "".join(
-        f'      <p class="quiz-note" data-tab="{t}">{attribution(sources, keys, c)}</p>\n'
-        for t in ("trivia", "curious")
-        if (keys := [p["source"] for p in packs if tab_of(p["shelf"]) == t])
+        f'      <p class="quiz-note" data-tab="{t}" data-lang="{e(lang)}">{attribution(sources, keys, c)}</p>\n'
+        for t in ("trivia", "curious") for lang in sorted(counts)
+        if (keys := [p["source"] for p in packs if tab_of(p["shelf"]) == t and p["language"] == lang])
     )
     body = (
         f'      <h1>{e(c["navLibrary"])}</h1>\n'
@@ -272,7 +277,9 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
       <script type="application/json" id="lb-data">{script_json(data)}</script>
       <script src="/assets/library.js?v={asset_version("library.js")}" defer></script>
 """
-    source = sources[pack["source"]]
+    source = sources.get(pack["source"])  # None for QuizJet's own questions
+    credit = ({"license": source["licenseUrl"], "isBasedOn": source["url"]} if source
+              else {"copyrightHolder": {"@type": "Organization", "name": "QuizJet", "url": BASE_URL + "/"}})
     home = f"{BASE_URL}{pre}/"
     jsonld = script_json({"@context": "https://schema.org", "@graph": [{
         "@type": "Quiz",
@@ -283,8 +290,7 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
         "educationalLevel": pack["difficulty"],
         "about": pack["topic"],
         "isAccessibleForFree": True,
-        "license": source["licenseUrl"],
-        "isBasedOn": source["url"],
+        **credit,
         "provider": {"@type": "Organization", "name": "QuizJet", "url": BASE_URL + "/"},
     }, {
         "@type": "BreadcrumbList",

@@ -35,6 +35,18 @@
       each(sections, function (s) { if (s.id === open) tab = s.getAttribute("data-tab") || tab; });
       each(sections, function (s) {
         var f = filters[s.id] || (filters[s.id] = { level: "", topic: "" }), n = 0, shown = 0;
+        // A filter value of another quiz language is hidden (and dropped if it was chosen); a row left with one value goes.
+        each(s.querySelectorAll("[data-f]"), function (row) {
+          var name = row.getAttribute("data-f"), left = 0;
+          each(row.children, function (b) {
+            var l = b.getAttribute("data-l");
+            b.hidden = !!(l !== null && pick && (" " + l + " ").indexOf(" " + pick.value + " ") < 0);
+            if (b.hidden && b.getAttribute("data-v") === f[name]) f[name] = "";
+            left += l !== null && !b.hidden;
+          });
+          each(row.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === f[name])); });
+          row.hidden = left < 2;
+        });
         each(s.querySelectorAll(".quiz-list li"), function (li) {
           var mine = !pick || li.getAttribute("data-lang") === pick.value;
           var hit = mine && (!f.level || li.getAttribute("data-level") === f.level) && (!f.topic || li.getAttribute("data-topic") === f.topic);
@@ -61,7 +73,7 @@
         });
       }
       each(grid.children, function (li) { if (li.getAttribute("data-tab") !== tab) li.hidden = true; });
-      each(credits, function (p) { p.hidden = p.getAttribute("data-tab") !== tab; });
+      each(credits, function (p) { p.hidden = p.getAttribute("data-tab") !== tab || (!!pick && p.getAttribute("data-lang") !== pick.value); });
       try { localStorage.setItem("lb-tab", tab); } catch (x) {}
       grid.hidden = found;
       if (bar && found) bar.hidden = true;
