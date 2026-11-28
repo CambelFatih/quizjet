@@ -48,6 +48,9 @@ LIBRARY = {
         {"id": "tr-web-sayfalari", "language": "tr", "shelf": "general", "topic": "General Knowledge", "difficulty": "hard",
          "number": 1, "title": "Web </script> Sayfaları", "description": "HTML etiketleri.", "source": "opentdb", "ai": False,
          "questions": [{"q": "Kayan yazı etiketi?", "o": ["<blink></blink>", "<marquee></marquee>"], "a": 1}] * 20},
+        {"id": "tr-milli-mucadele", "language": "tr", "shelf": "history", "topic": "Millî Mücadele", "difficulty": "easy",
+         "number": 1, "title": "Millî Mücadele", "description": "Kongreler ve zaferler.", "source": "synthetic", "ai": True,
+         "questions": [{"q": "Samsun'a çıkış?", "o": ["19 Mayıs 1919", "23 Nisan 1920"], "a": 0}] * 20},
         {"id": "en-country-music-hits", "language": "en", "shelf": "mkqa", "topic": "Songs & Singers", "difficulty": "hard",
          "number": 1, "title": "Country Music Hits", "description": "Who sang the country hits.", "source": "mkqa", "ai": False,
          "questions": QUESTIONS},
@@ -151,8 +154,8 @@ def run() -> None:
             assert sum(1 for _ in out.rglob("q/good_key-1/index.html")) == 18
             landing_tr = (out / "tr" / "index.html").read_text(encoding="utf-8")
             assert 'href="/tr/discover/"' in landing_tr and 'href="/discover/"' not in landing_tr
-            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * 3 + 18 + 3 + len(bd.LEGAL_URLS), \
-                "landing + per language: catalog + 3 quizzes + shelf + 2 books + library, the 3 packs once, plus the legal pages"
+            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * 3 + 18 + 4 + len(bd.LEGAL_URLS), \
+                "landing + per language: catalog + 3 quizzes + shelf + 2 books + library, the 4 packs once, plus the legal pages"
             assert "https://quizjet.app/tr/q/good_key-1/" in sitemap and "https://quizjet.app/tr/privacy.html" in sitemap
             assert "<lastmod>2026-10-30</lastmod>" in sitemap and sitemap.count("<lastmod>") == 18 * (1 + 3), "dates only where known"
 
@@ -288,8 +291,16 @@ def check_library(out: Path) -> None:
     assert '>Trivia<small></small></button><button type="button" role="tab" data-tab="curious" aria-selected="false">Curious Questions' in en
     assert '<li data-shelf="mkqa-songs" data-tab="curious"><a href="#mkqa-songs">' in en and '<strong>Songs &amp; Singers</strong>' in en
     assert '<section class="lb-shelf" id="mkqa-songs" data-tab="curious">' in en and '<a href="#curious">' in en
-    assert '<p class="quiz-note" data-tab="curious">Questions: <a href="https://github.com/apple/ml-mkqa"' in en
-    assert '<p class="quiz-note" data-tab="trivia">Questions: <a href="https://opentdb.com"' in en, "each tab credits its own source"
+    assert '<p class="quiz-note" data-tab="curious" data-lang="en">Questions: <a href="https://github.com/apple/ml-mkqa"' in en
+    assert '<p class="quiz-note" data-tab="trivia" data-lang="en">Questions: <a href="https://opentdb.com"' in en, "each tab credits its own source"
+    assert ('<p class="quiz-note" data-tab="trivia" data-lang="tr">Questions: <a href="https://opentdb.com" rel="noopener noreferrer">'
+            'Open Trivia Database</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener noreferrer">'
+            'CC BY-SA 4.0</a>), © QuizJet</p>') in en, "each quiz language credits only its own sources; QuizJet's own: © QuizJet"
+    own = (out / "tr" / "library" / "milli-mucadele" / "index.html").read_text(encoding="utf-8")
+    assert '<p class="quiz-note">Sorular: © QuizJet</p>' in own and "opentdb.com" not in own, "QuizJet's own pack: no outside credit"
+    assert '"copyrightHolder"' in own and '"isBasedOn"' not in own and '"license"' not in own
+    row = build_library.chips("topic", [("History", "History", ["en"]), ("Millî Mücadele", "Millî Mücadele", ["tr"])], {"lbAll": "All"})
+    assert 'data-v="History" data-l="en"' in row and 'data-v="Millî Mücadele" data-l="tr"' in row, "filter values name their quiz languages"
     mk = (out / "library" / "country-music-hits" / "index.html").read_text(encoding="utf-8")
     assert 'href="/library/#mkqa-songs">← Songs &amp; Singers</a>' in mk and "Curious Questions · Songs &amp; Singers" in mk
     assert 'href="https://creativecommons.org/licenses/by-sa/3.0/"' in mk
@@ -301,7 +312,7 @@ def check_library(out: Path) -> None:
     assert 'href="/tr/library/web-sayfalari/"' in en and 'id="lb-lang"' in en, "two quiz languages: the picker"
     assert '<option value="en" selected>English (2)</option>' in en
     tr = (out / "tr" / "library" / "index.html").read_text(encoding="utf-8")
-    assert '<option value="tr" selected>Türkçe (1)</option>' in tr and "<h1>Kütüphane</h1>" in tr, "own language first"
+    assert '<option value="tr" selected>Türkçe (2)</option>' in tr and "<h1>Kütüphane</h1>" in tr, "own language first"
     assert 'href="https://creativecommons.org/licenses/by-sa/4.0/"' in tr
     pack = (out / "library" / "planets-and-moons" / "index.html").read_text(encoding="utf-8")
     key = build_library.telegram_key("en-planets-and-moons")
