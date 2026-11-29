@@ -296,11 +296,15 @@ def check_library(out: Path) -> None:
     assert '>Trivia<small></small></button><button type="button" role="tab" data-tab="curious" aria-selected="false">Curious Questions' in en
     assert '<li data-shelf="mkqa-songs" data-tab="curious"><a href="#mkqa-songs">' in en and '<strong>Songs &amp; Singers</strong>' in en
     assert '<section class="lb-shelf" id="mkqa-songs" data-tab="curious">' in en and '<a href="#curious">' in en
-    assert '<p class="quiz-note" data-tab="curious" data-lang="en">Questions: <a href="https://github.com/apple/ml-mkqa"' in en
-    assert '<p class="quiz-note" data-tab="trivia" data-lang="en">Questions: <a href="https://opentdb.com"' in en, "each tab credits its own source"
-    assert ('<p class="quiz-note" data-tab="trivia" data-lang="tr">Questions: <a href="https://opentdb.com" rel="noopener noreferrer">'
-            'Open Trivia Database</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener noreferrer">'
-            'CC BY-SA 4.0</a>), © QuizJet</p>') in en, "each quiz language credits only its own sources; QuizJet's own: © QuizJet"
+    # Each shelf credits its own sources, per quiz language (owner, 2026-11-29: the books shelf showed Open Trivia DB's
+    # credit). QuizJet's own shelf says "© QuizJet" and nothing else.
+    section_of = lambda sid: en.split(f'<section class="lb-shelf" id="{sid}"', 1)[1].split("</section>", 1)[0]
+    assert '<p class="quiz-note" data-lang="en">Questions: <a href="https://github.com/apple/ml-mkqa"' in section_of("mkqa-songs")
+    assert '<p class="quiz-note" data-lang="en">Questions: <a href="https://opentdb.com"' in section_of("science")
+    assert '<p class="quiz-note" data-lang="tr">Questions: <a href="https://opentdb.com"' in section_of("general")
+    history = section_of("history")
+    assert '<p class="quiz-note" data-lang="tr">Questions: © QuizJet</p>' in history and "opentdb.com" not in history
+    assert 'class="quiz-note" data-tab=' not in en, "no credit per tab: a tab mixes shelves of different sources"
     own = (out / "tr" / "library" / "milli-mucadele" / "index.html").read_text(encoding="utf-8")
     assert '<p class="quiz-note">Sorular: © QuizJet</p>' in own and "opentdb.com" not in own, "QuizJet's own pack: no outside credit"
     assert '"copyrightHolder"' in own and '"isBasedOn"' not in own and '"license"' not in own

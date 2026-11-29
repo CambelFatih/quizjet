@@ -164,6 +164,11 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
             f'<small>{e(facts(p, c))}</small></a></li>\n'
             for p in mine
         )
+        # The credit is the shelf's own, per quiz language (owner, 2026-11-29: the books shelf showed Open Trivia DB's
+        # credit, as if its questions came from there); assets/library.js shows the chosen language's.
+        credits = "".join(f'        <p class="quiz-note" data-lang="{e(lang)}">'
+                          f'{attribution(sources, [p["source"] for p in mine if p["language"] == lang], c)}</p>\n'
+                          for lang in sorted({p["language"] for p in mine}))
         card = (f'        <li data-shelf="{sid}" data-tab="{tab}"><a href="#{sid}"><span class="lb-icon" aria-hidden="true">{icon}</span>'
                 f'<strong>{e(name)}</strong><small>{e(c["lbPackCount"]).replace("{0}", f"<span>{len(mine)}</span>")}</small></a></li>\n')
         return card, (
@@ -173,6 +178,7 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
             f'{chips("level", levels, c)}{chips("topic", [(t, t, langs("topic", t)) for t in topics], c)}'
             f'        <ul class="quiz-list">\n{rows}        </ul>\n'
             f'        <p class="discover-empty" hidden>{e(c["lbNoneHere"])}</p>\n'
+            f"{credits}"
             "      </section>\n"
         )
 
@@ -196,18 +202,12 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
                 + "".join(f'<button type="button" role="tab" data-tab="{t}" aria-selected="false">{e(c[k])}<small></small></button>'
                           for t, k in (("trivia", "lbTabTrivia"), ("curious", "lbShelf_" + CURIOUS)))
                 + "</div>\n")
-    # One credit per tab and quiz language: Turkish packs written by QuizJet must not show Open Trivia DB's credit.
-    credits = "".join(
-        f'      <p class="quiz-note" data-tab="{t}" data-lang="{e(lang)}">{attribution(sources, keys, c)}</p>\n'
-        for t in ("trivia", "curious") for lang in sorted(counts)
-        if (keys := [p["source"] for p in packs if tab_of(p["shelf"]) == t and p["language"] == lang])
-    )
     body = (
         f'      <h1>{e(c["navLibrary"])}</h1>\n'
         f'      <p class="discover-lead">{e(c["lbLead"])}</p>\n'
         f"{picker}{tabs}"
         f'      <ul class="lb-shelves" id="lb-shelves">\n{cards}      </ul>\n'
-        f"{sections}{credits}"
+        f"{sections}"
         f'      <script src="/assets/library.js?v={asset_version("library.js")}" defer></script>\n'
     )
     shelf_names = ", ".join(c["lbShelf_" + s] for s in SHELVES if any(p["shelf"] == s for p in packs))
