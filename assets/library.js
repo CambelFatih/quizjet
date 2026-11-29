@@ -17,7 +17,7 @@
 
   function shelves() {
     var grid = $("lb-shelves"), pick = $("lb-lang"), sections = document.querySelectorAll(".lb-shelf"), filters = {};
-    var bar = $("lb-tabs"), credits = document.querySelectorAll(".quiz-note[data-tab]"), tab = "trivia";
+    var bar = $("lb-tabs"), credits = document.querySelectorAll(".lb-shelf .quiz-note[data-lang]"), tab = "trivia";
     try { if (localStorage.getItem("lb-tab") === "curious") tab = "curious"; } catch (x) {}
     // The filters outlive a visit to a pack and back (the miniapp keeps them for the session too).
     try { filters = JSON.parse(sessionStorage.getItem("lb-filters") || "{}") || {}; } catch (x) {}
@@ -73,7 +73,8 @@
         });
       }
       each(grid.children, function (li) { if (li.getAttribute("data-tab") !== tab) li.hidden = true; });
-      each(credits, function (p) { p.hidden = p.getAttribute("data-tab") !== tab || (!!pick && p.getAttribute("data-lang") !== pick.value); });
+      // Each shelf credits its own sources (the books shelf: "© QuizJet"); only the chosen quiz language's line shows.
+      each(credits, function (p) { p.hidden = !!pick && p.getAttribute("data-lang") !== pick.value; });
       try { localStorage.setItem("lb-tab", tab); } catch (x) {}
       grid.hidden = found;
       if (bar && found) bar.hidden = true;
