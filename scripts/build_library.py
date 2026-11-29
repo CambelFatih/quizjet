@@ -39,8 +39,9 @@ LOCALES = json.loads((ROOT / "_data" / "locales.json").read_text(encoding="utf-8
 # quizjet-sentetik-veri scripts/check_data.py SHELVES, in the bot's order (ShelfBundle.ShelfOrder) with the miniapp's
 # icons; each has an "lbShelf_<key>" copy key.
 SHELVES = {"general": "🌍", "history": "🏛️", "geography": "🗺️", "science": "🔬", "sports": "⚽", "arts": "🎨", "pop-culture": "🎮",
-           "mkqa": "🔎"}
-# Two tabs, as in the miniapp (owner decision 2026-11-16, option C): "Trivia" holds Open Trivia DB's seven shelves,
+           "books": "📖", "mkqa": "🔎"}
+# Two tabs, as in the miniapp (owner decision 2026-11-16, option C): "Trivia" holds Open Trivia DB's seven shelves
+# and "books" (QuizJet's English quizzes on the books of /books/, owner 2026-11-29),
 # "Curious Questions" holds MKQA alone and lists its topics where the other tab lists shelves (#mkqa-<topic>).
 CURIOUS = "mkqa"
 SYNTHETIC = "synthetic"  # questions QuizJet wrote itself: no outside source to credit, shown as "© QuizJet"
