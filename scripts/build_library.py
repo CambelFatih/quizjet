@@ -15,6 +15,8 @@ The pages follow the miniapp's Library (quizjet-bot wwwroot/miniapp/kutuphane.ht
   imports every pack with 30 s), a timed-out question passes unanswered, the right answer shows after each pick and
   the next question follows by itself, Previous/Next review earlier questions or skip, the result lists every
   question. Nothing is sent or stored.
+- A video question ("video": question, solution, poster; QuizJet Studio, owner 2026-11-29) plays its question clip with
+  the question and its solution clip after the answer; the next question follows when the solution ends.
 - The Telegram buttons use the key the bot's import gives the pack's quiz (ShelfImportService.QuizIdFor →
   ExternalKeyGenerator.Generate); they open the quiz once the admin has imported the pack.
 The questions are in the page as plain HTML too (search engines, readers without JavaScript; no answer marked).
@@ -39,9 +41,10 @@ LOCALES = json.loads((ROOT / "_data" / "locales.json").read_text(encoding="utf-8
 # quizjet-sentetik-veri scripts/check_data.py SHELVES, in the bot's order (ShelfBundle.ShelfOrder) with the miniapp's
 # icons; each has an "lbShelf_<key>" copy key.
 SHELVES = {"general": "🌍", "history": "🏛️", "geography": "🗺️", "science": "🔬", "sports": "⚽", "arts": "🎨", "pop-culture": "🎮",
-           "books": "📖", "mkqa": "🔎"}
+           "books": "📖", "math": "📐", "mkqa": "🔎"}
 # Two tabs, as in the miniapp (owner decision 2026-11-16, option C): "Trivia" holds Open Trivia DB's seven shelves
-# and "books" (QuizJet's English quizzes on the books of /books/, owner 2026-11-29),
+# and "books" (QuizJet's English quizzes on the books of /books/, owner 2026-11-29) and "math" (QuizJet Studio's video
+# questions, owner 2026-11-29),
 # "Curious Questions" holds MKQA alone and lists its topics where the other tab lists shelves (#mkqa-<topic>).
 CURIOUS = "mkqa"
 SYNTHETIC = "synthetic"  # questions QuizJet wrote itself: no outside source to credit, shown as "© QuizJet"
@@ -232,7 +235,8 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
     )
     data = {
         "seconds": QUESTION_SECONDS,
-        "questions": [{"q": q["q"], "o": q["o"], "a": q["a"]} for q in pack["questions"]],
+        "questions": [{"q": q["q"], "o": q["o"], "a": q["a"], **({"v": q["video"]} if q.get("video") else {})}
+                      for q in pack["questions"]],
         "copy": {k: c[k] for k in ("lbQuestionOf", "lbCorrect", "lbWrong", "lbNext", "lbFinish", "lbScore", "lbTimeLeft",
                                    "lbTimedOut", "lbSkipped", "lbResultTime")},
     }
@@ -251,6 +255,7 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
       <div class="lb-player" id="lb-player" hidden>
         <p class="lb-progress" id="lb-pos"></p>
         <p class="lb-review" id="lb-rv" hidden>{e(c["lbReviewing"])}</p>
+        <video class="lb-video" id="lb-v" muted playsinline preload="none" hidden></video>
         <h2 class="lb-q" id="lb-q" tabindex="-1"></h2>
         <div class="lb-timer" id="lb-tm"><i id="lb-tmb"></i></div>
         <p class="lb-time" id="lb-tmt" aria-hidden="true"></p>

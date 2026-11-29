@@ -9,6 +9,9 @@
 //   questions, Next skips (unanswered) or moves on; the result lists every question. Nothing is sent or stored.
 //   Nothing moves when a question is answered (owner, 2026-11-16: the options jumped up as the timer vanished): the
 //   timer stays in place, stopped and dimmed at the time that was left, and the verdict has a reserved line.
+//   A video question (QuizJet Studio, owner 2026-11-29) plays its question clip with the question and, once answered,
+//   its solution clip; the next question follows when the solution ends (Next skips it). A review shows the solution
+//   with controls, not playing.
 // Text goes in with textContent only: one source answer is literally "<marquee></marquee>".
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -110,10 +113,19 @@
   function player() {
     var D = JSON.parse($("lb-data").textContent), qs = D.questions, c = D.copy, LIMIT = D.seconds * 1000;
     var home = $("lb-home"), play = $("lb-player"), done = $("lb-done"), opts = $("lb-o"), fb = $("lb-fb");
-    var prev = $("lb-prev"), next = $("lb-next");
+    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v");
     var log, askedAt, view, timer, auto, started;   // log[i] = {s: picked option or null, to: timed out, sk: skipped, left: ms}
 
-    function stop() { clearInterval(timer); clearTimeout(auto); timer = auto = null; }
+    function stop() { clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = null; vid.pause(); }
+    // The question clip while it is live, the solution once answered; the box keeps its size, nothing moves.
+    function film(q, live) {
+      vid.hidden = !q.v;
+      if (!q.v) return vid.removeAttribute("src");
+      vid.poster = q.v.poster;
+      vid.src = live ? q.v.question : q.v.solution;
+      vid.controls = !live;
+      if (live) vid.play().catch(function () {});
+    }
     function verdict(i) {
       var r = log[i], right = r.s === qs[i].a, missed = r.sk || r.to;
       fb.textContent = "";
@@ -135,6 +147,7 @@
       $("lb-pos").textContent = fill(c.lbQuestionOf, i + 1, qs.length);
       $("lb-rv").hidden = !reviewing;
       $("lb-q").textContent = q.q;
+      film(q, live);
       opts.textContent = "";
       q.o.forEach(function (text, k) {
         var b = document.createElement("button"), letter = document.createElement("span"), label = document.createElement("span");
@@ -182,7 +195,11 @@
     function answer(k, how) {
       log.push({ s: k, to: how === "to", sk: how === "sk", left: Math.max(0, LIMIT - (Date.now() - askedAt[view])) });
       draw(view, false);
-      auto = setTimeout(forward, k === qs[view].a ? 1200 : 2200);
+      if (qs[view].v && how !== "sk") {
+        vid.controls = false;
+        vid.onended = forward;
+        vid.play().catch(function () { auto = setTimeout(forward, 2200); });
+      } else auto = setTimeout(forward, k === qs[view].a ? 1200 : 2200);
     }
     // Next: skip a live question; from an answered one, the next answered one (reviewing), the live one, or the result.
     function forward() {
