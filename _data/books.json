@@ -8,7 +8,20 @@
     "source": "https://www.gutenberg.org/ebooks/1661",
     "cover": ["#1d3b5c", "#c8a45a"],
     "quiz": "",
-    "chapterQuizzes": {}
+    "chapterQuizzes": {
+      "1": "vVqk53ad",
+      "2": "JhRrS_QN",
+      "3": "1dGn_V02",
+      "4": "ZY0YsnHL",
+      "5": "fFHdh70s",
+      "6": "FFmNnIu1",
+      "7": "Jo_lqirX",
+      "8": "HHqO2pVj",
+      "9": "sAyAYrNk",
+      "10": "7_fcN9_c",
+      "11": "Fc4AdFe2",
+      "12": "D3mTTco9"
+    }
   },
   {
     "slug": "frankenstein",

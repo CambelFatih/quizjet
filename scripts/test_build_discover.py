@@ -196,7 +196,12 @@ def run() -> None:
             assert '<html lang="tr" dir="ltr">' in tr_reader and 'href="/tr/books/"' in tr_reader
             assert '"lang":"tr"' in tr_reader and "Bu cümle" in tr_reader and "/assets/reader.js?v=" in tr_reader
             assert "To Sherlock Holmes she is always THE woman." in tr_reader, "the first chapter is in the HTML, not only in the JSON"
-            assert '<section class="rd-quiz"' in tr_reader and "Bu kitabın quiz&#x27;i yolda" in tr_reader, "no quiz key: no chapter-quiz promise"
+            # Sherlock Holmes has a quiz per story (2026-11-29): the chapter quiz is promised and its key is in the data;
+            # Frankenstein has none yet, so its reader says the quiz is on its way.
+            assert '<section class="rd-quiz"' in tr_reader and "Bu kitabın quiz&#x27;i yolda" not in tr_reader
+            assert '"chapterQuizzes":{"1":"vVqk53ad"' in tr_reader, "story 1 opens its own Library pack"
+            tr_frank = (bare / "tr" / "books" / "frankenstein" / "index.html").read_text(encoding="utf-8")
+            assert "Bu kitabın quiz&#x27;i yolda" in tr_frank, "no quiz key: no chapter-quiz promise"
             assert 'href="/de/books/sherlock-holmes/"' in tr_reader, "language menu stays on the book"
             assert '"@type":"Book"' in tr_reader
             assert 'name="autoTr"' in tr_reader and 'id="rd-tip"' in tr_reader and "translate.google.com/?" not in tr_reader
