@@ -1,7 +1,7 @@
 {
   "name": "QuizJet",
   "short_name": "QuizJet",
-  "description": "Quiz bot on Telegram",
+  "description": "Quizzes in many languages",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
