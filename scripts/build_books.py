@@ -69,7 +69,10 @@ def chapter_files(book: dict[str, object]) -> dict[str, str]:
 
 def cover(book: dict[str, object]) -> str:
     c1, c2 = (book.get("cover") or ["#1d3b5c", "#c8a45a"])[:2]
-    return (f'<span class="book-cover" style="--c1:{e(c1)};--c2:{e(c2)}" aria-hidden="true" lang="en" dir="ltr">'
+    # The picture carries no text (gpt-image-2.6, 2026-12-01); title and author stay HTML over it.
+    pic = f'/assets/books/{book["slug"]}.webp'
+    art = f";--art:url({pic})" if (ROOT / pic.lstrip("/")).exists() else ""
+    return (f'<span class="book-cover{" has-art" if art else ""}" style="--c1:{e(c1)};--c2:{e(c2)}{art}" aria-hidden="true" lang="en" dir="ltr">'
             f'<b>{e(book["title"])}</b><i>{e(book["author"])}</i></span>')
 
 
