@@ -221,6 +221,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .lb-shelves a { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; transition: border-color .2s, box-shadow .2s; }
 .lb-shelves a:hover, .lb-shelves a:focus-visible { border-color: #b9d6f3; box-shadow: 0 8px 22px #14243b12; }
 .lb-icon { grid-row: span 2; font-size: 30px; line-height: 1; }
+.lb-hicon { vertical-align: -5px; }
 .lb-shelves strong { font-size: 17px; }
 .lb-shelves small { color: var(--muted); font-size: 13px; }
 .lb-shelf h2 { margin: 18px 0 12px; font-family: Manrope, "DM Sans", sans-serif; font-size: 24px; letter-spacing: -.02em; }

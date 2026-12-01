@@ -4,6 +4,7 @@
 .book-list a { display: flex; gap: 18px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .2s; }
 .book-list a:hover, .book-list a:focus-visible { border-color: #b9d6f3; box-shadow: 0 8px 22px #14243b12; }
 .book-cover { flex: none; width: 104px; height: 150px; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 10px; border-radius: 6px 10px 10px 6px; color: #fff; background: linear-gradient(160deg, var(--c1), #0d1b2c 85%); box-shadow: inset 6px 0 0 #0003, 0 8px 18px #14243b2e; font-family: Georgia, serif; }
+.book-cover.has-art { background: linear-gradient(#0b1220cc, #0b122000 45%, #0b122000 55%, #0b1220f0 90%), var(--art) center / cover; text-shadow: 0 1px 3px #000c; }
 .book-cover b { font-size: 13px; line-height: 1.25; }
 .book-cover i { color: var(--c2); font-size: 12px; }
 .book-info { display: grid; gap: 4px; }
