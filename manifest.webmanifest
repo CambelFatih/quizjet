@@ -1,12 +1,12 @@
 {
   "name": "QuizJet",
   "short_name": "QuizJet",
-  "description": "Quiz bot on Telegram",
+  "description": "Quizzes in many languages",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#101f37",
-  "theme_color": "#101f37",
+  "background_color": "#1d4ed8",
+  "theme_color": "#1d4ed8",
   "icons": [
     { "src": "/assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }

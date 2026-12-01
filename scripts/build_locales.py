@@ -256,7 +256,7 @@ def render_legal_page(meta: dict[str, object], code: str, page: str, body: str) 
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         f"    <title>{html.escape(title)}</title>\n"
         f'    <meta name="description" content="{html.escape(info["description"], quote=True)}">\n'
         f'    <link rel="canonical" href="{legal_url(route, page)}">\n'
@@ -268,7 +268,7 @@ def render_legal_page(meta: dict[str, object], code: str, page: str, body: str) 
         f'    <a class="skip-link" href="#top">{html.escape(ui["skipToContent"])}</a>\n'
         '    <header class="site-header">\n'
         f'      <nav class="navigation page-width" aria-label="{html.escape(ui["navMainLabel"], quote=True)}">\n'
-        f'        <a class="brand" href="{home}"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
+        f'        <a class="brand" href="{home}"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
         f'        <div class="nav-links">{main_links}</div>\n'
         f'        <div class="nav-actions legal-switch">{switch}</div>\n'
         "      </nav>\n"
@@ -461,7 +461,7 @@ def not_found_page(locales: list[dict[str, object]]) -> str:
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         '    <meta name="robots" content="noindex">\n'
         f'    <title>{e(c["nfTitle"])} — QuizJet</title>\n'
         f"{head_links()}"
@@ -470,7 +470,7 @@ def not_found_page(locales: list[dict[str, object]]) -> str:
         "  <body>\n"
         '    <header class="site-header">\n'
         f'      <nav class="navigation page-width" aria-label="{e(c["navMainLabel"])}">\n'
-        '        <a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
+        '        <a class="brand" href="/"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
         "      </nav>\n"
         "    </header>\n"
         '    <main class="discover page-width" id="top">\n'

@@ -150,7 +150,7 @@ def shell(locale: dict[str, object], title: str, description: str, suffix: str, 
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         f"    <title>{e(title)}</title>\n"
         f'    <meta name="description" content="{e(description)}">\n'
         f"{robots}"
@@ -175,11 +175,11 @@ def shell(locale: dict[str, object], title: str, description: str, suffix: str, 
         f'    <a class="skip-link" href="#top">{e(c["skipToContent"])}</a>\n'
         '    <header class="site-header">\n'
         f'      <nav class="navigation page-width" aria-label="{e(c["navMainLabel"])}">\n'
-        f'        <a class="brand" href="{pre}/"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
+        f'        <a class="brand" href="{pre}/"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
         f'        <div class="nav-links">{links}</div>\n'
         f'        <div class="nav-actions">{language_menu(locale, LOCALES, menu)}'
         f'<details class="nav-menu"><summary aria-label="{e(c["navMenu"])}"></summary><div class="nav-panel">'
-        f'<a class="brand nav-panel-brand" href="{pre}/"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>'
+        f'<a class="brand nav-panel-brand" href="{pre}/"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>'
         f'{links}</div></details></div>\n'
         "      </nav>\n"
         "    </header>\n"
