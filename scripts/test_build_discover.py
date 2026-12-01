@@ -315,7 +315,8 @@ def check_library(out: Path) -> None:
     assert 'href="https://creativecommons.org/licenses/by-sa/3.0/"' in mk
     trmk = (out / "tr" / "library" / "index.html").read_text(encoding="utf-8")
     assert "Bilgi Yarışması" in trmk and "Merak Edilenler" in trmk and "Şarkılar ve Şarkıcılar" in trmk
-    assert '<h2><span aria-hidden="true">🔬</span> Science &amp; Nature</h2>' in en and "Questions: 20 · Easy" in en
+    assert '<h2><img class="lb-hicon" src="/assets/shelves/science.webp" alt="" width="32" height="32"> Science &amp; Nature</h2>' in en
+    assert "Questions: 20 · Easy" in en
     assert 'data-level="easy" data-topic="Science &amp; Nature"' in en and 'href="/library/planets-and-moons/"' in en
     assert 'data-f="level"' not in en, "one level on a shelf: no level filter"
     assert 'href="/tr/library/web-sayfalari/"' in en and 'id="lb-lang"' in en, "two quiz languages: the picker"

@@ -94,6 +94,14 @@ def tab_of(shelf: str) -> str:
     return "curious" if shelf == CURIOUS else "trivia"
 
 
+def art(key: str, icon: str, cls: str, size: int) -> str:
+    """A shelf's picture, assets/shelves/<key>.webp (gpt-image-2.6, 2026-12-01: emoji looked different on every OS);
+    a shelf or topic without one keeps its emoji."""
+    if (ROOT / "assets" / "shelves" / f"{key}.webp").exists():
+        return f'<img class="{cls}" src="/assets/shelves/{key}.webp" alt="" width="{size}" height="{size}">'
+    return f'<span class="{cls}" aria-hidden="true">{icon}</span>'
+
+
 def topic_section(topic: str) -> str:
     """The section id of an MKQA topic, the hash that opens it: #mkqa-songs."""
     return f"{CURIOUS}-{TOPICS[topic][0]}"
@@ -156,7 +164,7 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
                           for k, n in sorted(counts.items(), key=lambda kv: -kv[1]))
         picker = (f'      <div class="discover-controls" id="lb-langs" hidden><label for="lb-lang">{e(c["lbQuizLang"])} '
                   f'<select id="lb-lang">{options}</select></label></div>\n')
-    def section(sid: str, tab: str, icon: str, name: str, mine: list[dict], up: str, topic_filter: bool) -> tuple[str, str]:
+    def section(sid: str, tab: str, key: str, icon: str, name: str, mine: list[dict], up: str, topic_filter: bool) -> tuple[str, str]:
         langs = lambda key, v: sorted({p["language"] for p in mine if p[key] == v})
         levels = [(lv, c[LEVELS[lv]], langs("difficulty", lv)) for lv in LEVELS if any(p["difficulty"] == lv for p in mine)]
         topics = list(dict.fromkeys(p["topic"] for p in mine)) if topic_filter else []
@@ -172,12 +180,12 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
         credits = "".join(f'        <p class="quiz-note" data-lang="{e(lang)}">'
                           f'{attribution(sources, [p["source"] for p in mine if p["language"] == lang], c)}</p>\n'
                           for lang in sorted({p["language"] for p in mine}))
-        card = (f'        <li data-shelf="{sid}" data-tab="{tab}"><a href="#{sid}"><span class="lb-icon" aria-hidden="true">{icon}</span>'
+        card = (f'        <li data-shelf="{sid}" data-tab="{tab}"><a href="#{sid}">{art(key, icon, "lb-icon", 48)}'
                 f'<strong>{e(name)}</strong><small>{e(c["lbPackCount"]).replace("{0}", f"<span>{len(mine)}</span>")}</small></a></li>\n')
         return card, (
             f'      <section class="lb-shelf" id="{sid}" data-tab="{tab}">\n'
             f'        <p class="quiz-back lb-up" hidden><a href="#{up}">{back} {e(c["navLibrary"])}</a></p>\n'
-            f'        <h2><span aria-hidden="true">{icon}</span> {e(name)}</h2>\n'
+            f'        <h2>{art(key, icon, "lb-hicon", 32)} {e(name)}</h2>\n'
             f'{chips("level", levels, c)}{chips("topic", [(t, t, langs("topic", t)) for t in topics], c)}'
             f'        <ul class="quiz-list">\n{rows}        </ul>\n'
             f'        <p class="discover-empty" hidden>{e(c["lbNoneHere"])}</p>\n'
@@ -194,10 +202,10 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
             for topic, (tid, ticon) in TOPICS.items():
                 theirs = [p for p in mine if p["topic"] == topic]
                 if theirs:
-                    card, sec = section(topic_section(topic), "curious", ticon, c["lbTopic_" + tid], theirs, "curious", False)
+                    card, sec = section(topic_section(topic), "curious", tid, ticon, c["lbTopic_" + tid], theirs, "curious", False)
                     cards, sections = cards + card, sections + sec
         else:
-            card, sec = section(shelf, "trivia", icon, c["lbShelf_" + shelf], mine, "", True)
+            card, sec = section(shelf, "trivia", shelf, icon, c["lbShelf_" + shelf], mine, "", True)
             cards, sections = cards + card, sections + sec
     tabs = ""
     if {tab_of(p["shelf"]) for p in packs} == {"trivia", "curious"}:
