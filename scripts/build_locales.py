@@ -256,7 +256,7 @@ def render_legal_page(meta: dict[str, object], code: str, page: str, body: str) 
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         f"    <title>{html.escape(title)}</title>\n"
         f'    <meta name="description" content="{html.escape(info["description"], quote=True)}">\n'
         f'    <link rel="canonical" href="{legal_url(route, page)}">\n'
@@ -461,7 +461,7 @@ def not_found_page(locales: list[dict[str, object]]) -> str:
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         '    <meta name="robots" content="noindex">\n'
         f'    <title>{e(c["nfTitle"])} — QuizJet</title>\n'
         f"{head_links()}"

@@ -150,7 +150,7 @@ def shell(locale: dict[str, object], title: str, description: str, suffix: str, 
         "  <head>\n"
         '    <meta charset="utf-8">\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '    <meta name="theme-color" content="#101f37">\n'
+        '    <meta name="theme-color" content="#1d4ed8">\n'
         f"    <title>{e(title)}</title>\n"
         f'    <meta name="description" content="{e(description)}">\n'
         f"{robots}"
