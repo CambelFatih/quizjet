@@ -238,12 +238,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .lb-progress { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .lb-review { margin: 6px 0 0; color: var(--blue); font-size: 13px; font-weight: 600; }
 .lb-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 12px; border-radius: 12px; background: #000; }
-/* Step-by-step mode (owner 2026-12-02): the solution clip pauses at each step; "Continue" sits on the video. */
+/* Step-by-step mode (owner 2026-12-02): the solution clip pauses at each step until "Continue". */
 .lb-film { position: relative; }
-.lb-step { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: inherit; font-weight: 700; border: 0;
-  border-radius: 999px; padding: 10px 20px; background: var(--blue); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.4); cursor: pointer; }
-.lb-sb { left: 14px; transform: none; padding: 10px 16px; }
-.lb-sm { font: inherit; font-size: .85rem; margin-top: 8px; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px;
+/* The step buttons sit under the film, never on it (owner 2026-12-02: on a phone they covered the step itself). */
+.lb-ctl { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.lb-step { min-height: 34px; font: inherit; font-size: .9rem; font-weight: 700; white-space: nowrap; border: 0; border-radius: 999px;
+  padding: 5px 16px; background: var(--blue); color: #fff; cursor: pointer; }
+.lb-sb { margin-inline-start: auto; padding: 5px 14px; }
+.lb-sm { min-height: 34px; font: inherit; font-size: .85rem; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px;
   background: transparent; color: inherit; opacity: .6; cursor: pointer; }
 .lb-sm[aria-pressed="true"] { opacity: 1; }
 /* Our own replay button instead of the browser's controls (owner 2026-12-02: the big play sign over a paused or

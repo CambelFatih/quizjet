@@ -265,11 +265,13 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
         <p class="lb-review" id="lb-rv" hidden>{e(c["lbReviewing"])}</p>
         <div class="lb-film">
           <video class="lb-video" id="lb-v" muted playsinline preload="none" hidden></video>
-          <button type="button" class="lb-step" id="lb-step" hidden></button>
-          <button type="button" class="lb-step lb-sb" id="lb-sb" aria-label="{e(c["lbStepBack"])}" title="{e(c["lbStepBack"])}" hidden>◀</button>
           <button type="button" class="lb-replay" id="lb-rp" aria-label="{e(c["lbReplay"])}" title="{e(c["lbReplay"])}" hidden>↺</button>
         </div>
-        <button type="button" class="lb-sm" id="lb-sm" aria-pressed="true" hidden>{e(c["lbStepMode"])}</button>
+        <div class="lb-ctl">
+          <button type="button" class="lb-sm" id="lb-sm" aria-pressed="true" hidden>{e(c["lbStepMode"])}</button>
+          <button type="button" class="lb-step lb-sb" id="lb-sb" aria-label="{e(c["lbStepBack"])}" title="{e(c["lbStepBack"])}" hidden>◀</button>
+          <button type="button" class="lb-step" id="lb-step" hidden></button>
+        </div>
         <h2 class="lb-q" id="lb-q" tabindex="-1"></h2>
         <div class="lb-timer" id="lb-tm"><i id="lb-tmb"></i></div>
         <p class="lb-time" id="lb-tmt" aria-hidden="true"></p>
