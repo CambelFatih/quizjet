@@ -246,7 +246,7 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
         "questions": [{"q": q["q"], "o": q["o"], "a": q["a"], **({"v": q["video"]} if q.get("video") else {})}
                       for q in pack["questions"]],
         "copy": {k: c[k] for k in ("lbQuestionOf", "lbCorrect", "lbWrong", "lbNext", "lbFinish", "lbScore", "lbTimeLeft",
-                                   "lbTimedOut", "lbSkipped", "lbResultTime")},
+                                   "lbTimedOut", "lbSkipped", "lbResultTime", "lbStepNext")},
     }
     body = f"""      <p class="quiz-back"><a href="{pre}/library/#{where}">{back} {e(where_name)}</a></p>
       <h1>{e(pack["title"])}</h1>
@@ -263,7 +263,11 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
       <div class="lb-player" id="lb-player" hidden>
         <p class="lb-progress" id="lb-pos"></p>
         <p class="lb-review" id="lb-rv" hidden>{e(c["lbReviewing"])}</p>
-        <video class="lb-video" id="lb-v" muted playsinline preload="none" hidden></video>
+        <div class="lb-film">
+          <video class="lb-video" id="lb-v" muted playsinline preload="none" hidden></video>
+          <button type="button" class="lb-step" id="lb-step" hidden></button>
+        </div>
+        <button type="button" class="lb-sm" id="lb-sm" aria-pressed="true" hidden>{e(c["lbStepMode"])}</button>
         <h2 class="lb-q" id="lb-q" tabindex="-1"></h2>
         <div class="lb-timer" id="lb-tm"><i id="lb-tmb"></i></div>
         <p class="lb-time" id="lb-tmt" aria-hidden="true"></p>
