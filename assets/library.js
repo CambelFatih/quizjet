@@ -113,13 +113,13 @@
   function player() {
     var D = JSON.parse($("lb-data").textContent), qs = D.questions, c = D.copy, LIMIT = D.seconds * 1000;
     var home = $("lb-home"), play = $("lb-player"), done = $("lb-done"), opts = $("lb-o"), fb = $("lb-fb");
-    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v"), stepBtn = $("lb-step"), sm = $("lb-sm");
+    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v"), stepBtn = $("lb-step"), sm = $("lb-sm"), rp = $("lb-rp");
     var log, askedAt, view, timer, auto, started;   // log[i] = {s: picked option or null, to: timed out, sk: skipped, left: ms}
     var steps = null, k = 0, raf = 0;                // step-by-step mode: pause points of the playing solution clip
 
     function stop() {
       clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = null; vid.pause();
-      cancelAnimationFrame(raf); raf = 0; steps = null; stepBtn.hidden = sm.hidden = true;
+      cancelAnimationFrame(raf); raf = 0; steps = null; stepBtn.hidden = sm.hidden = rp.hidden = true;
     }
     // Step by step (owner 2026-12-02: "öğrenmeye daha çok yarayan seçeneği seçiyorum"): the solution clip pauses at each
     // step (QuizJet Studio's marks, seconds into the clip: video.steps); "Continue" or a tap on the video goes on. It can be
@@ -150,6 +150,13 @@
       sm.setAttribute("aria-pressed", String(stepsOn()));
       if (steps && !raf) raf = requestAnimationFrame(watch);
     }
+    vid.addEventListener("play", function () { rp.hidden = true; });
+    vid.addEventListener("ended", function () { if (stepBtn.hidden) rp.hidden = false; });
+    rp.addEventListener("click", function () {
+      vid.currentTime = 0;
+      if (vid.src === (qs[view].v || {}).solution) stepwise(qs[view].v.steps);
+      vid.play().catch(function () {});
+    });
     stepBtn.addEventListener("click", resume);
     vid.addEventListener("click", resume);
     sm.addEventListener("click", function () {
@@ -164,8 +171,11 @@
       if (!q.v) return vid.removeAttribute("src");
       vid.poster = q.v.poster;
       vid.src = live ? q.v.question : q.v.solution;
-      vid.controls = !live;
-      if (live) vid.play().catch(function () {});
+      // No browser controls (owner 2026-12-02: the big play sign over a paused clip was "aşırı rahatsız"): the clip
+      // plays by itself and rests on its last frame; our small ↺ replays it (an answered question's solution too).
+      vid.controls = false;
+      rp.hidden = live;
+      if (live) vid.play().catch(function () { rp.hidden = false; });
     }
     function verdict(i) {
       var r = log[i], right = r.s === qs[i].a, missed = r.sk || r.to;

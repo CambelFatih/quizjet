@@ -266,6 +266,7 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
         <div class="lb-film">
           <video class="lb-video" id="lb-v" muted playsinline preload="none" hidden></video>
           <button type="button" class="lb-step" id="lb-step" hidden></button>
+          <button type="button" class="lb-replay" id="lb-rp" aria-label="{e(c["lbReplay"])}" title="{e(c["lbReplay"])}" hidden>↺</button>
         </div>
         <button type="button" class="lb-sm" id="lb-sm" aria-pressed="true" hidden>{e(c["lbStepMode"])}</button>
         <h2 class="lb-q" id="lb-q" tabindex="-1"></h2>
