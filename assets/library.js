@@ -113,10 +113,51 @@
   function player() {
     var D = JSON.parse($("lb-data").textContent), qs = D.questions, c = D.copy, LIMIT = D.seconds * 1000;
     var home = $("lb-home"), play = $("lb-player"), done = $("lb-done"), opts = $("lb-o"), fb = $("lb-fb");
-    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v");
+    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v"), stepBtn = $("lb-step"), sm = $("lb-sm");
     var log, askedAt, view, timer, auto, started;   // log[i] = {s: picked option or null, to: timed out, sk: skipped, left: ms}
+    var steps = null, k = 0, raf = 0;                // step-by-step mode: pause points of the playing solution clip
 
-    function stop() { clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = null; vid.pause(); }
+    function stop() {
+      clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = null; vid.pause();
+      cancelAnimationFrame(raf); raf = 0; steps = null; stepBtn.hidden = sm.hidden = true;
+    }
+    // Step by step (owner 2026-12-02: "öğrenmeye daha çok yarayan seçeneği seçiyorum"): the solution clip pauses at each
+    // step (QuizJet Studio's marks, seconds into the clip: video.steps); "Continue" or a tap on the video goes on. It can be
+    // switched off; the choice stays on the device. A clip without steps plays through as before.
+    function stepsOn() { try { return localStorage.getItem("lb-steps") !== "0"; } catch (x) { return true; } }
+    function watch() {
+      raf = 0;
+      if (!steps || k >= steps.length || !stepsOn()) return;
+      if (!vid.paused && vid.currentTime >= steps[k] - 0.05) {
+        vid.pause();
+        stepBtn.textContent = c.lbStepNext + " ▶ " + (k + 1) + "/" + (steps.length + 1);
+        stepBtn.hidden = false;
+        return;
+      }
+      raf = requestAnimationFrame(watch);
+    }
+    function resume() {
+      if (stepBtn.hidden) return;
+      stepBtn.hidden = true;
+      k++;
+      vid.play().catch(function () {});
+      if (!raf) raf = requestAnimationFrame(watch);
+    }
+    function stepwise(list) {
+      steps = list && list.length ? list : null;
+      k = 0;
+      sm.hidden = !steps;
+      sm.setAttribute("aria-pressed", String(stepsOn()));
+      if (steps && !raf) raf = requestAnimationFrame(watch);
+    }
+    stepBtn.addEventListener("click", resume);
+    vid.addEventListener("click", resume);
+    sm.addEventListener("click", function () {
+      var on = !stepsOn();
+      try { localStorage.setItem("lb-steps", on ? "1" : "0"); } catch (x) {}
+      sm.setAttribute("aria-pressed", String(on));
+      if (!on) resume(); else if (steps && !raf) raf = requestAnimationFrame(watch);
+    });
     // The question clip while it is live, the solution once answered; the box keeps its size, nothing moves.
     function film(q, live) {
       vid.hidden = !q.v;
@@ -199,6 +240,7 @@
         vid.controls = false;
         vid.onended = forward;
         vid.play().catch(function () { auto = setTimeout(forward, 2200); });
+        stepwise(qs[view].v.steps);
       } else auto = setTimeout(forward, k === qs[view].a ? 1200 : 2200);
     }
     // Next: skip a live question; from an answered one, the next answered one (reviewing), the live one, or the result.
