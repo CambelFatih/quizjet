@@ -242,6 +242,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .lb-film { position: relative; }
 .lb-step { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: inherit; font-weight: 700; border: 0;
   border-radius: 999px; padding: 10px 20px; background: var(--blue); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.4); cursor: pointer; }
+.lb-sb { left: 14px; transform: none; padding: 10px 16px; }
 .lb-sm { font: inherit; font-size: .85rem; margin-top: 8px; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px;
   background: transparent; color: inherit; opacity: .6; cursor: pointer; }
 .lb-sm[aria-pressed="true"] { opacity: 1; }
