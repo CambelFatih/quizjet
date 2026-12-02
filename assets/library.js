@@ -113,13 +113,19 @@
   function player() {
     var D = JSON.parse($("lb-data").textContent), qs = D.questions, c = D.copy, LIMIT = D.seconds * 1000;
     var home = $("lb-home"), play = $("lb-player"), done = $("lb-done"), opts = $("lb-o"), fb = $("lb-fb");
-    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v"), stepBtn = $("lb-step"), sm = $("lb-sm"), rp = $("lb-rp");
+    var prev = $("lb-prev"), next = $("lb-next"), vid = $("lb-v"), stepBtn = $("lb-step"), sb = $("lb-sb"), sm = $("lb-sm"), rp = $("lb-rp");
+    // The next clip loads ahead in a hidden twin and the two swap when it is due: a tap starts it at once instead of
+    // leaving the last frame frozen while the network answers (owner 2026-12-02: "tuşa basınca bir süre hiçbir şey olmuyor").
+    var spare = vid.cloneNode();
+    spare.removeAttribute("id");
+    spare.preload = vid.preload = "auto";   // the page's own video says "none": nothing loads before it has a src
+    vid.parentNode.insertBefore(spare, vid.nextSibling);
     var log, askedAt, view, timer, auto, started;   // log[i] = {s: picked option or null, to: timed out, sk: skipped, left: ms}
     var steps = null, k = 0, raf = 0;                // step-by-step mode: pause points of the playing solution clip
 
     function stop() {
-      clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = null; vid.pause();
-      cancelAnimationFrame(raf); raf = 0; steps = null; stepBtn.hidden = sm.hidden = rp.hidden = true;
+      clearInterval(timer); clearTimeout(auto); timer = auto = vid.onended = spare.onended = null; vid.pause();
+      cancelAnimationFrame(raf); raf = 0; steps = null; stepBtn.hidden = sb.hidden = sm.hidden = rp.hidden = true;
     }
     // Step by step (owner 2026-12-02: "öğrenmeye daha çok yarayan seçeneği seçiyorum"): the solution clip pauses at each
     // step (QuizJet Studio's marks, seconds into the clip: video.steps); "Continue" or a tap on the video goes on. It can be
@@ -130,16 +136,26 @@
       if (!steps || k >= steps.length || !stepsOn()) return;
       if (!vid.paused && vid.currentTime >= steps[k] - 0.05) {
         vid.pause();
-        stepBtn.textContent = c.lbStepNext + " ▶ " + (k + 1) + "/" + (steps.length + 1);
-        stepBtn.hidden = false;
+        label();
+        stepBtn.hidden = sb.hidden = false;
         return;
       }
       raf = requestAnimationFrame(watch);
     }
+    function label() { stepBtn.textContent = c.lbStepNext + " ▶ " + (k + 1) + "/" + (steps.length + 1); }
     function resume() {
       if (stepBtn.hidden) return;
-      stepBtn.hidden = true;
+      stepBtn.hidden = sb.hidden = true;
       k++;
+      vid.play().catch(function () {});
+      if (!raf) raf = requestAnimationFrame(watch);
+    }
+    // ◀ goes back one step and waits there; from the first step it plays the first one again.
+    function stepBack() {
+      if (stepBtn.hidden) return;
+      if (k) { k--; vid.currentTime = Math.max(0, steps[k] - 0.05); return label(); }
+      stepBtn.hidden = sb.hidden = true;
+      vid.currentTime = 0;
       vid.play().catch(function () {});
       if (!raf) raf = requestAnimationFrame(watch);
     }
@@ -150,15 +166,18 @@
       sm.setAttribute("aria-pressed", String(stepsOn()));
       if (steps && !raf) raf = requestAnimationFrame(watch);
     }
-    vid.addEventListener("play", function () { rp.hidden = true; });
-    vid.addEventListener("ended", function () { if (stepBtn.hidden) rp.hidden = false; });
+    [vid, spare].forEach(function (v) {
+      v.addEventListener("play", function () { if (v === vid) rp.hidden = true; });
+      v.addEventListener("ended", function () { if (v === vid && stepBtn.hidden) rp.hidden = false; });
+      v.addEventListener("click", resume);
+    });
     rp.addEventListener("click", function () {
       vid.currentTime = 0;
       if (vid.src === (qs[view].v || {}).solution) stepwise(qs[view].v.steps);
       vid.play().catch(function () {});
     });
     stepBtn.addEventListener("click", resume);
-    vid.addEventListener("click", resume);
+    sb.addEventListener("click", stepBack);
     sm.addEventListener("click", function () {
       var on = !stepsOn();
       try { localStorage.setItem("lb-steps", on ? "1" : "0"); } catch (x) {}
@@ -166,16 +185,24 @@
       if (!on) resume(); else if (steps && !raf) raf = requestAnimationFrame(watch);
     });
     // The question clip while it is live, the solution once answered; the box keeps its size, nothing moves.
+    function warm(q, live) {
+      var url = q && q.v && (live ? q.v.question : q.v.solution);
+      if (url && spare.getAttribute("src") !== url) spare.src = url;
+    }
     function film(q, live) {
-      vid.hidden = !q.v;
-      if (!q.v) return vid.removeAttribute("src");
-      vid.poster = q.v.poster;
-      vid.src = live ? q.v.question : q.v.solution;
+      if (!q.v) { vid.hidden = true; return vid.removeAttribute("src"); }
+      var url = live ? q.v.question : q.v.solution;
+      if (spare.getAttribute("src") === url) { var was = vid; vid = spare; spare = was; was.pause(); was.hidden = true; }
+      else vid.src = url;
+      vid.hidden = false;
+      vid.currentTime = 0;
+      // The poster is the question clip's last frame: right behind the solution, wrong before the question starts.
+      if (live) vid.removeAttribute("poster"); else vid.poster = q.v.poster;
       // No browser controls (owner 2026-12-02: the big play sign over a paused clip was "aşırı rahatsız"): the clip
       // plays by itself and rests on its last frame; our small ↺ replays it (an answered question's solution too).
       vid.controls = false;
       rp.hidden = live;
-      if (live) vid.play().catch(function () { rp.hidden = false; });
+      if (live) { vid.play().catch(function () { rp.hidden = false; }); warm(q, false); }
     }
     function verdict(i) {
       var r = log[i], right = r.s === qs[i].a, missed = r.sk || r.to;
@@ -251,6 +278,7 @@
         vid.onended = forward;
         vid.play().catch(function () { auto = setTimeout(forward, 2200); });
         stepwise(qs[view].v.steps);
+        warm(qs[view + 1], true);
       } else auto = setTimeout(forward, k === qs[view].a ? 1200 : 2200);
     }
     // Next: skip a live question; from an answered one, the next answered one (reviewing), the live one, or the result.
@@ -294,6 +322,7 @@
       home.hidden = false;
       $("lb-start").focus();
     });
+    warm(qs[0], true);
     $("lb-static").hidden = true;
     $("lb-start").hidden = false;
   }
