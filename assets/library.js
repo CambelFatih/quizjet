@@ -10,8 +10,8 @@
 //   Nothing moves when a question is answered (owner, 2026-11-16: the options jumped up as the timer vanished): the
 //   timer stays in place, stopped and dimmed at the time that was left, and the verdict has a reserved line.
 //   A video question (QuizJet Studio, owner 2026-11-29) plays its question clip with the question and, once answered,
-//   its solution clip; the next question follows when the solution ends (Next skips it). A review shows the solution
-//   with controls, not playing.
+//   its solution clip, then waits on its last frame for Next (owner 2026-12-03: "direk sonraki soruya geçmesin, tuşa
+//   basıldığında manuel ilerlensin"); ↺ plays it again. A review shows the solution, not playing.
 // Text goes in with textContent only: one source answer is literally "<marquee></marquee>".
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -275,8 +275,7 @@
       draw(view, false);
       if (qs[view].v && how !== "sk") {
         vid.controls = false;
-        vid.onended = forward;
-        vid.play().catch(function () { auto = setTimeout(forward, 2200); });
+        vid.play().catch(function () {});
         stepwise(qs[view].v.steps);
         warm(qs[view + 1], true);
       } else auto = setTimeout(forward, k === qs[view].a ? 1200 : 2200);
