@@ -37,6 +37,9 @@ LIBRARY_PATH = ROOT / "_data" / "library.json"
 BASE_URL = "https://quizjet.app"
 BOT = "QuizJetBot"
 QUESTION_SECONDS = 30  # ShelfImportService creates every pack's quiz with 30 s per question
+# Browsers keep a clip for a day (Cache-Control max-age=86400) and Studio re-publishes a clip under the same name, so
+# the page asks for "<url>?v=VIDEO_REV": bump it whenever clips are replaced (2: closing card removed, 2026-12-02).
+VIDEO_REV = "2"
 LOCALES = json.loads((ROOT / "_data" / "locales.json").read_text(encoding="utf-8"))
 # quizjet-sentetik-veri scripts/check_data.py SHELVES, in the bot's order (ShelfBundle.ShelfOrder) with the miniapp's
 # icons; each has an "lbShelf_<key>" copy key.
@@ -225,6 +228,11 @@ def list_page(locale: dict, pre: str, sources: dict, packs: list[dict]) -> tuple
     return f'{c["lbLead"]} — {c["navLibrary"]}', f'{c["lbLead"]}: {shelf_names}.', body
 
 
+def video(v: dict) -> dict:
+    """A question's clips with VIDEO_REV on their URLs, so a re-published clip is fetched again, not taken from cache."""
+    return {k: f"{u}?v={VIDEO_REV}" if k in ("question", "solution", "poster") else u for k, u in v.items()}
+
+
 def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
     """(title, description, body, jsonld) of a pack page, in the pack's own language: the quiz's home with its three
     ways to play, the player and the result (assets/library.js), and the questions as plain HTML."""
@@ -243,7 +251,7 @@ def pack_page(sources: dict, pack: dict) -> tuple[str, str, str, str]:
     )
     data = {
         "seconds": QUESTION_SECONDS,
-        "questions": [{"q": q["q"], "o": q["o"], "a": q["a"], **({"v": q["video"]} if q.get("video") else {})}
+        "questions": [{"q": q["q"], "o": q["o"], "a": q["a"], **({"v": video(q["video"])} if q.get("video") else {})}
                       for q in pack["questions"]],
         "copy": {k: c[k] for k in ("lbQuestionOf", "lbCorrect", "lbWrong", "lbNext", "lbFinish", "lbScore", "lbTimeLeft",
                                    "lbTimedOut", "lbSkipped", "lbResultTime", "lbStepNext")},
