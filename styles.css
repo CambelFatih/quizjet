@@ -511,10 +511,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     --ink: #e6edf7;
     --muted: #9eaec4;
     --blue: #6db0ec;
-    --paper: #0c1626;
-    --page: #111e33;
-    --line: #223350;
-    --card: #14233a;
+    --navy: #0d1117; /* night: no full-screen royal blue; blue stays on buttons, links, logo */
+    --paper: #0d1117;
+    --page: #151a22;
+    --line: #262d38;
+    --card: #1a2029;
     --text: #c3cfdf;
     --accent: #7db6ec;
   }
@@ -527,7 +528,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   :root:not([data-rd-theme]) .quiz-list a:focus-visible,
   :root:not([data-rd-theme]) .book-list a:hover,
   :root:not([data-rd-theme]) .book-list a:focus-visible { border-color: #3d6ba3; box-shadow: 0 8px 22px #0006; }
-  :root:not([data-rd-theme]) .how-section { background: #0f1b2e; }
+  :root:not([data-rd-theme]) .how-section { background: var(--page); }
   :root:not([data-rd-theme]) .discover-band { --tint: #16304f; --accent: #7db6ec; --glow: #7db6ec1f; --band-bg: var(--card); box-shadow: 0 8px 24px #0000004d; }
   :root:not([data-rd-theme]) .band-books { --tint: #2a2347; --accent: #b9a0f2; --glow: #b9a0f21f; }
   :root:not([data-rd-theme]) .band-news { --tint: #133a30; --accent: #3ccb9f; --glow: #3ccb9f1f; }
