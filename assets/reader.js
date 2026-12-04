@@ -35,13 +35,12 @@
 
   const POS_KEY = "qj.book." + D.slug, PREFS_KEY = "qj.reader", WORDS_KEY = "qj.words", TR_KEY = "qj.tr";
   const RATES = [0.6, 0.8, 1, 1.2, 1.5];
-  const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
   // Only what the reader explicitly chose is stored; everything else is a default worked out on each load.
   // The first version stored every default on the first visit, so a visit to the English page froze an
   // empty translation language that the Turkish page then inherited: no translation, no Translate button.
   const chosen = load(PREFS_KEY, {});
   if (chosen.v !== 2) { delete chosen.target; chosen.v = 2; }
-  const prefs = Object.assign({ font: 19, spacing: "1.8", theme: dark ? "dark" : "light", view: "book", rate: 1,
+  const prefs = Object.assign({ font: 19, spacing: "1.8", theme: "dark", view: "book", rate: 1,
     target: defaultTarget(), autoTr: false, tipSeen: false, voice: "" }, chosen);
   function setPref(name, value) { prefs[name] = value; chosen[name] = value; store(PREFS_KEY, chosen); }
   // The page language, or on the English page the phone's own language when the reader offers it.

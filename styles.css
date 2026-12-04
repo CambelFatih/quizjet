@@ -504,78 +504,78 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 }
 [dir="rtl"] .discover-band .button-arrow, [dir="rtl"] .hero-actions .text-link span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
 
-/* Dark mode: follows the OS setting. Skipped when the reader sets its own theme (<html data-rd-theme>). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-rd-theme]) {
-    color-scheme: dark;
-    --ink: #e6edf7;
-    --muted: #9eaec4;
-    --blue: #6db0ec;
-    --paper: #0c1626;
-    --page: #111e33;
-    --line: #223350;
-    --card: #14233a;
-    --text: #c3cfdf;
-    --accent: #7db6ec;
-  }
-  :root:not([data-rd-theme]) .feature-card,
-  :root:not([data-rd-theme]) .language-chip,
-  :root:not([data-rd-theme]) .quiz-list a,
-  :root:not([data-rd-theme]) .book-list a { background: var(--card); box-shadow: 0 8px 24px #0000004d; }
-  :root:not([data-rd-theme]) .language-chip:hover,
-  :root:not([data-rd-theme]) .quiz-list a:hover,
-  :root:not([data-rd-theme]) .quiz-list a:focus-visible,
-  :root:not([data-rd-theme]) .book-list a:hover,
-  :root:not([data-rd-theme]) .book-list a:focus-visible { border-color: #3d6ba3; box-shadow: 0 8px 22px #0006; }
-  :root:not([data-rd-theme]) .how-section { background: #0f1b2e; }
-  :root:not([data-rd-theme]) .discover-band { --tint: #16304f; --accent: #7db6ec; --glow: #7db6ec1f; --band-bg: var(--card); box-shadow: 0 8px 24px #0000004d; }
-  :root:not([data-rd-theme]) .band-books { --tint: #2a2347; --accent: #b9a0f2; --glow: #b9a0f21f; }
-  :root:not([data-rd-theme]) .band-news { --tint: #133a30; --accent: #3ccb9f; --glow: #3ccb9f1f; }
-  :root:not([data-rd-theme]) .band-library { --tint: #3a2a1a; --accent: #f0aa6c; --glow: #f0aa6c1f; }
-  :root:not([data-rd-theme]) .discover-band:hover { border-color: #3d6ba3; }
-  :root:not([data-rd-theme]) .steps-list li { border-color: var(--line); }
-  :root:not([data-rd-theme]) .step-symbol { color: var(--accent); background: #1a2b45; }
-  :root:not([data-rd-theme]) .step-index,
-  :root:not([data-rd-theme]) .section-kicker,
-  :root:not([data-rd-theme]) .footer-telegram { color: var(--accent); }
-  :root:not([data-rd-theme]) .feature-blue .feature-icon { color: #7db6ec; background: #16304f; }
-  :root:not([data-rd-theme]) .feature-violet .feature-icon { color: #b9a0f2; background: #2a2347; }
-  :root:not([data-rd-theme]) .feature-orange .feature-icon { color: #f0aa6c; background: #3a2a1a; }
-  :root:not([data-rd-theme]) .card-number { color: #6b7f9f; }
-  :root:not([data-rd-theme]) .button-dark { background: #1d4ed8; }
-  :root:not([data-rd-theme]) .button-dark:hover { background: #2563eb; }
-  :root:not([data-rd-theme]) .discover-filter button { background: var(--card); }
-  :root:not([data-rd-theme]) .discover-filter button[aria-pressed="true"] { color: #0c1626; border-color: var(--accent); background: var(--accent); }
-  :root:not([data-rd-theme]) .language-chip[aria-current="page"] { border-color: #3d6ba3; background: #1a2b45; }
-  :root:not([data-rd-theme]) .art-card { border-color: #ffffff1f; background: var(--card); }
-  :root:not([data-rd-theme]) .art-card-top { border-color: var(--line); }
-  :root:not([data-rd-theme]) .online-dot { border-color: var(--card); }
-  :root:not([data-rd-theme]) .bot-caption,
-  :root:not([data-rd-theme]) .art-footer,
-  :root:not([data-rd-theme]) .more-dots { color: var(--muted); }
-  :root:not([data-rd-theme]) .chat-question { background: #1e3150; }
-  :root:not([data-rd-theme]) .chat-label { color: #8ec0f3; }
-  :root:not([data-rd-theme]) .legal p,
-  :root:not([data-rd-theme]) .legal li,
-  :root:not([data-rd-theme]) .quiz-list span,
-  :root:not([data-rd-theme]) .quiz-description { color: var(--text); }
-  :root:not([data-rd-theme]) .footer-inner > p,
-  :root:not([data-rd-theme]) .footer-legal { color: var(--muted); }
-  :root:not([data-rd-theme]) .discover-search:focus-visible { outline-color: #4f93d6; }
-  :root:not([data-rd-theme]) .lb-player,
-  :root:not([data-rd-theme]) .lb-shelves a { background: var(--card); }
-  :root:not([data-rd-theme]) .lb-tabs { background: var(--page); }
-  :root:not([data-rd-theme]) .lb-tabs button[aria-selected="true"] { color: var(--text); background: var(--card); }
-  :root:not([data-rd-theme]) .lb-timer i { background: var(--accent); }
-  :root:not([data-rd-theme]) .lb-timer.lb-off i { background: #3a4d6b; }
-  :root:not([data-rd-theme]) .lb-options button.lb-right { border-color: #3fb68b; background: #3fb68b17; box-shadow: inset 3px 0 0 #3fb68b; }
-  :root:not([data-rd-theme]) .lb-options button.lb-right .lb-k,
-  :root:not([data-rd-theme]) .lb-feedback.lb-right .lb-fi { background: #2f9a6a; }
-  :root:not([data-rd-theme]) .lb-options button.lb-right .lb-mark,
-  :root:not([data-rd-theme]) .lb-feedback.lb-right { color: #5cc99f; }
-  :root:not([data-rd-theme]) .lb-options button.lb-wrong { border-color: #e06c64; background: #e06c6414; box-shadow: inset 3px 0 0 #e06c64; }
-  :root:not([data-rd-theme]) .lb-options button.lb-wrong .lb-k,
-  :root:not([data-rd-theme]) .lb-feedback.lb-wrong .lb-fi { background: #c9524a; }
-  :root:not([data-rd-theme]) .lb-options button.lb-wrong .lb-mark,
-  :root:not([data-rd-theme]) .lb-feedback.lb-wrong { color: #ee8b84; }
+/* Always dark (owner decision 2026-12-04, whatever the OS setting). The light values in :root above serve only the
+   reader's light and sepia themes (<html data-rd-theme>), which skip these rules. */
+:root:not([data-rd-theme]) {
+  color-scheme: dark;
+  --ink: #e6edf7;
+  --muted: #9eaec4;
+  --blue: #6db0ec;
+  --navy: #0d1117; /* night: no full-screen royal blue; blue stays on buttons, links, logo */
+  --paper: #0d1117;
+  --page: #151a22;
+  --line: #262d38;
+  --card: #1a2029;
+  --text: #c3cfdf;
+  --accent: #7db6ec;
 }
+:root:not([data-rd-theme]) .feature-card,
+:root:not([data-rd-theme]) .language-chip,
+:root:not([data-rd-theme]) .quiz-list a,
+:root:not([data-rd-theme]) .book-list a { background: var(--card); box-shadow: 0 8px 24px #0000004d; }
+:root:not([data-rd-theme]) .language-chip:hover,
+:root:not([data-rd-theme]) .quiz-list a:hover,
+:root:not([data-rd-theme]) .quiz-list a:focus-visible,
+:root:not([data-rd-theme]) .book-list a:hover,
+:root:not([data-rd-theme]) .book-list a:focus-visible { border-color: #3d6ba3; box-shadow: 0 8px 22px #0006; }
+:root:not([data-rd-theme]) .how-section { background: var(--page); }
+:root:not([data-rd-theme]) .discover-band { --tint: #16304f; --accent: #7db6ec; --glow: #7db6ec1f; --band-bg: var(--card); box-shadow: 0 8px 24px #0000004d; }
+:root:not([data-rd-theme]) .band-books { --tint: #2a2347; --accent: #b9a0f2; --glow: #b9a0f21f; }
+:root:not([data-rd-theme]) .band-news { --tint: #133a30; --accent: #3ccb9f; --glow: #3ccb9f1f; }
+:root:not([data-rd-theme]) .band-library { --tint: #3a2a1a; --accent: #f0aa6c; --glow: #f0aa6c1f; }
+:root:not([data-rd-theme]) .discover-band:hover { border-color: #3d6ba3; }
+:root:not([data-rd-theme]) .steps-list li { border-color: var(--line); }
+:root:not([data-rd-theme]) .step-symbol { color: var(--accent); background: #1a2b45; }
+:root:not([data-rd-theme]) .step-index,
+:root:not([data-rd-theme]) .section-kicker,
+:root:not([data-rd-theme]) .footer-telegram { color: var(--accent); }
+:root:not([data-rd-theme]) .feature-blue .feature-icon { color: #7db6ec; background: #16304f; }
+:root:not([data-rd-theme]) .feature-violet .feature-icon { color: #b9a0f2; background: #2a2347; }
+:root:not([data-rd-theme]) .feature-orange .feature-icon { color: #f0aa6c; background: #3a2a1a; }
+:root:not([data-rd-theme]) .card-number { color: #6b7f9f; }
+:root:not([data-rd-theme]) .button-dark { background: #1d4ed8; }
+:root:not([data-rd-theme]) .button-dark:hover { background: #2563eb; }
+:root:not([data-rd-theme]) .discover-filter button { background: var(--card); }
+:root:not([data-rd-theme]) .discover-filter button[aria-pressed="true"] { color: #0c1626; border-color: var(--accent); background: var(--accent); }
+:root:not([data-rd-theme]) .language-chip[aria-current="page"] { border-color: #3d6ba3; background: #1a2b45; }
+:root:not([data-rd-theme]) .art-card { border-color: #ffffff1f; background: var(--card); }
+:root:not([data-rd-theme]) .art-card-top { border-color: var(--line); }
+:root:not([data-rd-theme]) .online-dot { border-color: var(--card); }
+:root:not([data-rd-theme]) .bot-caption,
+:root:not([data-rd-theme]) .art-footer,
+:root:not([data-rd-theme]) .more-dots { color: var(--muted); }
+:root:not([data-rd-theme]) .chat-question { background: #1e3150; }
+:root:not([data-rd-theme]) .chat-label { color: #8ec0f3; }
+:root:not([data-rd-theme]) .legal p,
+:root:not([data-rd-theme]) .legal li,
+:root:not([data-rd-theme]) .quiz-list span,
+:root:not([data-rd-theme]) .quiz-description { color: var(--text); }
+:root:not([data-rd-theme]) .footer-inner > p,
+:root:not([data-rd-theme]) .footer-legal { color: var(--muted); }
+:root:not([data-rd-theme]) .discover-search:focus-visible { outline-color: #4f93d6; }
+:root:not([data-rd-theme]) .lb-player,
+:root:not([data-rd-theme]) .lb-shelves a { background: var(--card); }
+:root:not([data-rd-theme]) .lb-tabs { background: var(--page); }
+:root:not([data-rd-theme]) .lb-tabs button[aria-selected="true"] { color: var(--text); background: var(--card); }
+:root:not([data-rd-theme]) .lb-timer i { background: var(--accent); }
+:root:not([data-rd-theme]) .lb-timer.lb-off i { background: #3a4d6b; }
+:root:not([data-rd-theme]) .lb-options button.lb-right { border-color: #3fb68b; background: #3fb68b17; box-shadow: inset 3px 0 0 #3fb68b; }
+:root:not([data-rd-theme]) .lb-options button.lb-right .lb-k,
+:root:not([data-rd-theme]) .lb-feedback.lb-right .lb-fi { background: #2f9a6a; }
+:root:not([data-rd-theme]) .lb-options button.lb-right .lb-mark,
+:root:not([data-rd-theme]) .lb-feedback.lb-right { color: #5cc99f; }
+:root:not([data-rd-theme]) .lb-options button.lb-wrong { border-color: #e06c64; background: #e06c6414; box-shadow: inset 3px 0 0 #e06c64; }
+:root:not([data-rd-theme]) .lb-options button.lb-wrong .lb-k,
+:root:not([data-rd-theme]) .lb-feedback.lb-wrong .lb-fi { background: #c9524a; }
+:root:not([data-rd-theme]) .lb-options button.lb-wrong .lb-mark,
+:root:not([data-rd-theme]) .lb-feedback.lb-wrong { color: #ee8b84; }

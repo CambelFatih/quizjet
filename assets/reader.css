@@ -26,15 +26,13 @@
 .nw-card strong { font-size: 16px; line-height: 1.35; }
 .nw-lead .nw-card strong { font-size: 19px; }
 .nw-first { color: var(--muted); font-size: 14px; line-height: 1.5; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-rd-theme]) .nw-card { background: var(--card); }
-  :root:not([data-rd-theme]) .nw-politics { --desk: #f97066; } :root:not([data-rd-theme]) .nw-business { --desk: #3ccb9f; }
-  :root:not([data-rd-theme]) .nw-sports { --desk: #fb923c; } :root:not([data-rd-theme]) .nw-science { --desk: #b69cf7; }
-}
+:root:not([data-rd-theme]) .nw-card { background: var(--card); }
+:root:not([data-rd-theme]) .nw-politics { --desk: #f97066; } :root:not([data-rd-theme]) .nw-business { --desk: #3ccb9f; }
+:root:not([data-rd-theme]) .nw-sports { --desk: #fb923c; } :root:not([data-rd-theme]) .nw-science { --desk: #b69cf7; }
 
 .reader { position: relative; --rd-bg: #fff; --rd-ink: #1b2a40; --rd-muted: #66758b; --rd-line: #dce4ee; --rd-soft: #eef4f9; --rd-on: #dff3fc; --rd-edge: #168bc6; --rd-edge-ink: #0f6a98; --rd-word: #ffe39a; --rd-font: 19px; --rd-lh: 1.8; color: var(--rd-ink); }
 :root[data-rd-theme="sepia"] body, :root[data-rd-theme="sepia"] .reader { --rd-bg: #f6efe0; --rd-ink: #3b2f22; --rd-muted: #7c6a55; --rd-line: #e3d6bd; --rd-soft: #ece1cb; --rd-on: #f0dcb4; --rd-edge: #a8742b; --rd-edge-ink: #7d5418; --rd-word: #f7c96b; }
-:root[data-rd-theme="dark"] body, :root[data-rd-theme="dark"] .reader { --rd-bg: #1c1d23; --rd-ink: #eef1f5; --rd-muted: #9aa5b4; --rd-line: #3a414d; --rd-soft: #292c34; --rd-on: #00344d; --rd-edge: #20a6f5; --rd-edge-ink: #20a6f5; --rd-word: #7a5b00; }
+:root[data-rd-theme="dark"] body, :root[data-rd-theme="dark"] .reader { --navy: #0d1117; --rd-bg: #1c1d23; --rd-ink: #eef1f5; --rd-muted: #9aa5b4; --rd-line: #3a414d; --rd-soft: #292c34; --rd-on: #00344d; --rd-edge: #20a6f5; --rd-edge-ink: #20a6f5; --rd-word: #7a5b00; }
 :root[data-rd-theme] body { background: var(--rd-bg, var(--paper)); }
 /* The footer sits on the reader's background too: its lines and links follow the reader's colours, not the site's. */
 :root[data-rd-theme] .site-footer { border-color: var(--rd-line, var(--line)); }
