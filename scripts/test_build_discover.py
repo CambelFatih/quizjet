@@ -159,8 +159,8 @@ def run() -> None:
             assert sum(1 for _ in out.rglob("q/good_key-1/index.html")) == 18
             landing_tr = (out / "tr" / "index.html").read_text(encoding="utf-8")
             assert 'href="/tr/discover/"' in landing_tr and 'href="/discover/"' not in landing_tr
-            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * 3 + 18 + 4 + len(bd.LEGAL_URLS), \
-                "landing + per language: catalog + 3 quizzes + shelf + 2 books + library, the 4 packs once, plus the legal pages"
+            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * (1 + len(build_books.load_books())) + 18 + 4 + len(bd.LEGAL_URLS), \
+                "landing + per language: catalog + 3 quizzes + shelf + each book + library, the 4 packs once, plus the legal pages"
             assert "https://quizjet.app/tr/q/good_key-1/" in sitemap and "https://quizjet.app/tr/privacy.html" in sitemap
             assert "<lastmod>2026-10-30</lastmod>" in sitemap and sitemap.count("<lastmod>") == 18 * (1 + 3), "dates only where known"
 
@@ -383,6 +383,11 @@ def check_books(tmp: Path) -> None:
     assert ig.clean("“It’s _so_.”") == '"It\'s so."', "curly quotes become the ones the splitter knows"
     toc = "*** START OF X\n\nChapter 1\n\nChapter 2\n\nChapter 1\n\nHi.\n"
     assert [c["title"] for c in ig.parse(toc, r"^(Chapter [0-9]+)$")] == ["Chapter 1"], "contents entries are dropped"
+    # a children's reader's syllable and stress marks were undone at import (--join-syllables): the dictionary and the
+    # voice get whole words; real compounds stay
+    text = json.dumps(build_books.load_books()[[b["slug"] for b in build_books.load_books()].index("fifty-famous-stories")])
+    assert "to-geth-er" not in text and "together" in text and "Cincinnatus" in text and "Cae'sar" not in text
+    assert "white-haired" in text and "father-in-law" in text and "Allin-a-Dale" in text
     # metadata errors fail the build instead of publishing a broken link
     (tmp / "b.json").write_text('{"chapters": [{"title": "One", "p": [["Hi."]]}]}', encoding="utf-8")
     for bad in ({"quiz": "bad key"}, {"chapterQuizzes": {"2": "k"}}, {"slug": "Bad/Slug"}):
