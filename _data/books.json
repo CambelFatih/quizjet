@@ -1,12 +1,57 @@
 [
   {
+    "slug": "peter-rabbit",
+    "title": "The Tale of Peter Rabbit",
+    "author": "Beatrix Potter",
+    "level": "A1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/14838",
+    "cover": [
+      "#1f3a2a",
+      "#a9cfe8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "fifty-famous-stories",
+    "title": "Fifty Famous Stories Retold",
+    "author": "James Baldwin",
+    "level": "A2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/18442",
+    "cover": [
+      "#2b1d16",
+      "#e0a95f"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "wizard-of-oz",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "L. Frank Baum",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/55",
+    "cover": [
+      "#1d2a3f",
+      "#7fe0a0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "sherlock-holmes",
     "title": "The Adventures of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
     "level": "B2",
     "language": "en",
     "source": "https://www.gutenberg.org/ebooks/1661",
-    "cover": ["#1d3b5c", "#c8a45a"],
+    "cover": [
+      "#1d3b5c",
+      "#c8a45a"
+    ],
     "quiz": "",
     "chapterQuizzes": {
       "1": "vVqk53ad",
@@ -30,7 +75,10 @@
     "level": "C1",
     "language": "en",
     "source": "https://www.gutenberg.org/ebooks/84",
-    "cover": ["#1f2b24", "#8fb07a"],
+    "cover": [
+      "#1f2b24",
+      "#8fb07a"
+    ],
     "quiz": "",
     "chapterQuizzes": {}
   }

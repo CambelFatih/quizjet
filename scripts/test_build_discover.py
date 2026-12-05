@@ -60,12 +60,17 @@ LIBRARY = {
 
 def run() -> None:
     original_blocklist, original_news, original_library = bd.BLOCKLIST_PATH, build_news.NEWS_DIR, build_library.LIBRARY_PATH
+    original_languages = bd.LANGUAGES_PATH
     build_library.load_library()  # the committed bundle is valid
+    fixed = json.loads(bd.LANGUAGES_PATH.read_text(encoding="utf-8"))
+    assert all(bd.KEY_RE.match(k) and bd.LANGUAGE_RE.match(v) for k, v in fixed.items()), "a quiz key → a language code"
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         blocklist = tmp_path / "blocklist.json"
         blocklist.write_text('["blocked1"]', encoding="utf-8")
         bd.BLOCKLIST_PATH = blocklist
+        bd.LANGUAGES_PATH = tmp_path / "languages.json"
+        bd.LANGUAGES_PATH.write_text("{}", encoding="utf-8")
         build_news.NEWS_DIR = tmp_path / "no-news"  # the repo carries real editions once the workflow has run; this check counts pages without them
         build_library.LIBRARY_PATH = tmp_path / "library.json"
         build_library.LIBRARY_PATH.write_text(json.dumps(LIBRARY), encoding="utf-8")
@@ -154,8 +159,8 @@ def run() -> None:
             assert sum(1 for _ in out.rglob("q/good_key-1/index.html")) == 18
             landing_tr = (out / "tr" / "index.html").read_text(encoding="utf-8")
             assert 'href="/tr/discover/"' in landing_tr and 'href="/discover/"' not in landing_tr
-            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * 3 + 18 + 4 + len(bd.LEGAL_URLS), \
-                "landing + per language: catalog + 3 quizzes + shelf + 2 books + library, the 4 packs once, plus the legal pages"
+            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * (1 + len(build_books.load_books())) + 18 + 4 + len(bd.LEGAL_URLS), \
+                "landing + per language: catalog + 3 quizzes + shelf + each book + library, the 4 packs once, plus the legal pages"
             assert "https://quizjet.app/tr/q/good_key-1/" in sitemap and "https://quizjet.app/tr/privacy.html" in sitemap
             assert "<lastmod>2026-10-30</lastmod>" in sitemap and sitemap.count("<lastmod>") == 18 * (1 + 3), "dates only where known"
 
@@ -230,6 +235,7 @@ def run() -> None:
                 pass
         finally:
             bd.BLOCKLIST_PATH = original_blocklist
+            bd.LANGUAGES_PATH = original_languages
             build_news.NEWS_DIR = original_news
             build_library.LIBRARY_PATH = original_library
     check_books(Path(tempfile.mkdtemp()))
@@ -279,6 +285,14 @@ def check_by_language(tmp: Path) -> None:
     assert 'class="band-stats"' not in (out / "tr" / "index.html").read_text(encoding="utf-8"), "no totals, no numbers"
     assert json.loads((out / "discover.json").read_text(encoding="utf-8"))["items"][0]["url"] == "https://quizjet.app/tr/q/good_key-1/"
     assert bd.home_locale({"language": "pt-BR"})["route"] == "pt-br" and bd.home_locale({"language": "zz"}) is None
+
+    # an owner correction wins over the export's language, but never turns an export without languages into one with
+    bd.LANGUAGES_PATH.write_text('{"good_key-1": "hi", "no_desc": "en"}', encoding="utf-8")
+    assert {i["key"]: i["language"] for i in bd.load_catalog(export)[1]} == {"good_key-1": "hi", "no_desc": "en", "url_desc": "hi"}
+    old = tmp / "old-export.json"
+    old.write_text(json.dumps(EXPORT), encoding="utf-8")
+    assert all(i["language"] == "" for i in bd.load_catalog(old)[1])
+    bd.LANGUAGES_PATH.write_text("{}", encoding="utf-8")
 
 
 def check_library(out: Path) -> None:
@@ -369,6 +383,11 @@ def check_books(tmp: Path) -> None:
     assert ig.clean("“It’s _so_.”") == '"It\'s so."', "curly quotes become the ones the splitter knows"
     toc = "*** START OF X\n\nChapter 1\n\nChapter 2\n\nChapter 1\n\nHi.\n"
     assert [c["title"] for c in ig.parse(toc, r"^(Chapter [0-9]+)$")] == ["Chapter 1"], "contents entries are dropped"
+    # a children's reader's syllable and stress marks were undone at import (--join-syllables): the dictionary and the
+    # voice get whole words; real compounds stay
+    text = json.dumps(build_books.load_books()[[b["slug"] for b in build_books.load_books()].index("fifty-famous-stories")])
+    assert "to-geth-er" not in text and "together" in text and "Cincinnatus" in text and "Cae'sar" not in text
+    assert "white-haired" in text and "father-in-law" in text and "Allin-a-Dale" in text
     # metadata errors fail the build instead of publishing a broken link
     (tmp / "b.json").write_text('{"chapters": [{"title": "One", "p": [["Hi."]]}]}', encoding="utf-8")
     for bad in ({"quiz": "bad key"}, {"chapterQuizzes": {"2": "k"}}, {"slug": "Bad/Slug"}):

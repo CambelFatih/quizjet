@@ -36,7 +36,9 @@ runs `build_news.py --generate`; the committed editions stay published.
   `/<route>/q/<key>/`, or `/q/<key>/` for English, a language the site lacks and an unknown one. `/q/<key>/` always
   exists (the page or a redirect to it) and `404.html` forwards an old `/<other>/q/<key>/` copy there. Each
   `/<route>/discover/` lists its own language first; "All languages" shows the rest. An export without `language`
-  (a bot older than the field) builds the old way, every quiz in every language.
+  (a bot older than the field) builds the old way, every quiz in every language. A wrong `language` from the
+  bot (it is the creator's bot language for a hand-written quiz) is corrected in `_data/discover-languages.json`
+  (key → code, wins over the export; owner 2026-12-05: two Hindi quizzes listed as English).
 - The reader loads chapters from `D.base` (`/books/<slug>/<n>.json`, `/news/<date>/<n>.json`); a path
   typed anywhere else is a bug.
 

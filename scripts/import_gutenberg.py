@@ -1,7 +1,13 @@
-"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
+r"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
 
     python scripts/import_gutenberg.py pg1661.txt _data/books/sherlock-holmes.json
     python scripts/import_gutenberg.py pg84.txt _data/books/frankenstein.json --chapter-re '^((?:Letter|Chapter) [0-9]+)$'
+    python scripts/import_gutenberg.py pg55.txt _data/books/wizard-of-oz.json --chapter-re '^Chapter [IVXL]+\n(.+)$' --skip-re '^\[Illustration'
+    python scripts/import_gutenberg.py pg18442.txt _data/books/fifty-famous-stories.json --join-syllables \
+        --chapter-re "^(?!CONTENTS|CONCERNING|FIFTY|AMERICAN|HE NEVER|[IVX]+\. )([A-Z][A-Z',. ]+)\.$" \
+        --skip-re '^(\[Illustration|[IVX]+\. |HE NEVER|\*\s+\*)'
+    (pg14838.txt, Peter Rabbit, has no heading: put a line "THE TALE OF PETER RABBIT" and a blank line before
+    "Once upon a time", then --chapter-re '^(THE TALE OF PETER RABBIT)$' --skip-re '^(\[Illustration|THE END)')
 
 Output: {"chapters": [{"title": ..., "p": [[sentence, ...], ...]}]}. Only the text between the
 Gutenberg START/END markers is kept. A chapter starts at a line matching --chapter-re (group 1 is
@@ -12,6 +18,7 @@ so re-importing a corrected text keeps the quiz links.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import string
@@ -56,6 +63,37 @@ def split_sentences(paragraph: str) -> list[str]:
     return sentences + [tail] if tail else sentences
 
 
+def join_syllables(text: str) -> str:
+    """"to-geth-er" → "together", "Al-fred" → "Alfred", but "white-haired", "father-in-law" and "Allin-a-Dale" stay.
+
+    ponytail: word frequencies decide (wordfreq, zipf ≥ 1 = a real word); a compound of two rare words can still be
+    joined. Read the diff of a new book and add an exception here if one is."""
+    from wordfreq import zipf_frequency  # only this option needs it
+
+    def known(piece: str, joined: bool) -> bool:
+        return zipf_frequency(piece.lower(), "en") >= (2.5 if joined else 1.5)
+
+    def fix(match: re.Match[str]) -> str:
+        word = match.group()
+        core, tail = (word[:-2], "'s") if word.endswith("'s") else (word, "")
+        parts = re.sub(r"'(?=[a-z])", "", core).split("-")  # the stress mark in "Cin-cin-na'tus"
+        if any(p[:1].isupper() for p in parts[1:]) and not core.isupper():
+            return word  # a hyphenated name: Allin-a-Dale
+        if parts[0][:1].isupper() or zipf_frequency("".join(parts).lower(), "en") >= 1.0:
+            return "".join(parts) + tail
+        if all(zipf_frequency(p, "en") >= 3.5 for p in parts):
+            return word  # white-haired, out-of-the-way
+        for n in range(2, len(parts)):  # fewest pieces first: half-broth-ers → half-brothers
+            for cuts in itertools.combinations(range(1, len(parts)), n - 1):
+                bounds = list(zip((0, *cuts), (*cuts, len(parts))))
+                if all(known("".join(parts[a:b]), b - a > 1) for a, b in bounds):
+                    return "-".join("".join(parts[a:b]) for a, b in bounds) + tail
+        return "-".join(parts) + tail
+
+    text = re.sub(r"[A-Za-z']+(?:-[A-Za-z']+)+", fix, text)
+    return re.sub(r"\b([A-Z][a-z]*)'([a-z]{3,})\b", r"\1\2", text)  # Cae'sar; not Ma'am, O'Neill, Caesar's
+
+
 def parse(text: str, chapter_re: str = CHAPTER_RE, skip_re: str = SKIP_RE) -> list[dict[str, object]]:
     body = re.split(r"^\*\*\* ?START OF.*$", text, maxsplit=1, flags=re.MULTILINE)[-1]
     body = re.split(r"^\*\*\* ?END OF.*$", body, maxsplit=1, flags=re.MULTILINE)[0]
@@ -83,8 +121,10 @@ def main() -> int:
     parser.add_argument("target", type=Path)
     parser.add_argument("--chapter-re", default=CHAPTER_RE)
     parser.add_argument("--skip-re", default=SKIP_RE)
+    parser.add_argument("--join-syllables", action="store_true", help="undo syllable marks (needs wordfreq)")
     args = parser.parse_args()
-    chapters = parse(args.source.read_text(encoding="utf-8"), args.chapter_re, args.skip_re)
+    text = args.source.read_text(encoding="utf-8")
+    chapters = parse(join_syllables(text) if args.join_syllables else text, args.chapter_re, args.skip_re)
     if not chapters:
         print("ERROR: no chapter heading matched --chapter-re")
         return 1

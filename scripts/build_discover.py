@@ -36,6 +36,10 @@ from build_locales import NAV_MENU_SCRIPT, head_links, language_menu, legacy_red
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://quizjet.app"
 BLOCKLIST_PATH = ROOT / "_data" / "discover-blocklist.json"
+# Owner-corrected quiz languages, key → code; an entry wins over the export. The bot gives a hand-written quiz its
+# creator's bot language (its decision 2026-11-08, a known limit), so a Hindi quiz by someone who uses Telegram in
+# English arrives as "en". ponytail: a hand-kept list; drop it once the bot lets the owner correct a quiz's language.
+LANGUAGES_PATH = ROOT / "_data" / "discover-languages.json"
 LOCALES = json.loads((ROOT / "_data" / "locales.json").read_text(encoding="utf-8"))
 # Legal pages exist only in English and Turkish (owner decision); other languages link to English.
 LEGAL_META = json.loads((ROOT / "_data" / "legal.json").read_text(encoding="utf-8"))
@@ -98,6 +102,7 @@ def load_catalog(path: Path) -> tuple[str, list[dict[str, object]], list[str]]:
     if not BOT_RE.match(bot):
         raise ValueError(f"unexpected bot username {bot!r}")
     blocked = set(json.loads(BLOCKLIST_PATH.read_text(encoding="utf-8")))
+    fixed = json.loads(LANGUAGES_PATH.read_text(encoding="utf-8"))
     items, skipped = [], []
     for raw in data["items"]:
         key = str(raw.get("externalId") or "")
@@ -107,7 +112,8 @@ def load_catalog(path: Path) -> tuple[str, list[dict[str, object]], list[str]]:
             continue
         if key in blocked:
             continue
-        language = str(raw.get("language") or "")
+        # only where the export says languages at all: one corrected quiz must not switch an old export to by-language
+        language = str(("language" in raw and fixed.get(key)) or raw.get("language") or "")
         items.append({
             "key": key,
             "title": title,
