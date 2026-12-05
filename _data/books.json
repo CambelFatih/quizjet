@@ -14,6 +14,34 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "benjamin-bunny",
+    "title": "The Tale of Benjamin Bunny",
+    "author": "Beatrix Potter",
+    "level": "A1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/14407",
+    "cover": [
+      "#24331f",
+      "#d9b76a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "jemima-puddle-duck",
+    "title": "The Tale of Jemima Puddle-Duck",
+    "author": "Beatrix Potter",
+    "level": "A1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/14814",
+    "cover": [
+      "#2a3324",
+      "#e6c8a0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "fifty-famous-stories",
     "title": "Fifty Famous Stories Retold",
     "author": "James Baldwin",
@@ -28,6 +56,34 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "aesop-for-children",
+    "title": "The Aesop for Children",
+    "author": "Aesop",
+    "level": "A2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/19994",
+    "cover": [
+      "#2e2416",
+      "#d6a35c"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "velveteen-rabbit",
+    "title": "The Velveteen Rabbit",
+    "author": "Margery Williams",
+    "level": "A2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/11757",
+    "cover": [
+      "#2d2233",
+      "#e3b7c8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
@@ -37,6 +93,34 @@
     "cover": [
       "#1d2a3f",
       "#7fe0a0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "alice-in-wonderland",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/11",
+    "cover": [
+      "#1f2d3a",
+      "#f0d27a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "black-beauty",
+    "title": "Black Beauty",
+    "author": "Anna Sewell",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/271",
+    "cover": [
+      "#1c2420",
+      "#a8c79a"
     ],
     "quiz": "",
     "chapterQuizzes": {}
@@ -69,6 +153,34 @@
     }
   },
   {
+    "slug": "treasure-island",
+    "title": "Treasure Island",
+    "author": "Robert Louis Stevenson",
+    "level": "B2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/120",
+    "cover": [
+      "#132a33",
+      "#e0b25a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "time-machine",
+    "title": "The Time Machine",
+    "author": "H. G. Wells",
+    "level": "B2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/35",
+    "cover": [
+      "#2a2118",
+      "#d99a4e"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "frankenstein",
     "title": "Frankenstein; or, The Modern Prometheus",
     "author": "Mary Wollstonecraft Shelley",
@@ -78,6 +190,34 @@
     "cover": [
       "#1f2b24",
       "#8fb07a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "level": "C1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/1342",
+    "cover": [
+      "#2f2a24",
+      "#d9c3a0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "dorian-gray",
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "level": "C1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/174",
+    "cover": [
+      "#231a26",
+      "#b08fc8"
     ],
     "quiz": "",
     "chapterQuizzes": {}

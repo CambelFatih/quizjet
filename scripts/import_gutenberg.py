@@ -8,6 +8,19 @@ r"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
         --skip-re '^(\[Illustration|[IVX]+\. |HE NEVER|\*\s+\*)'
     (pg14838.txt, Peter Rabbit, has no heading: put a line "THE TALE OF PETER RABBIT" and a blank line before
     "Once upon a time", then --chapter-re '^(THE TALE OF PETER RABBIT)$' --skip-re '^(\[Illustration|THE END)')
+    The same for pg14407 (Benjamin Bunny, before "One morning a little rabbit"), pg14814 (Jemima Puddle-Duck, before
+    "What a funny sight") and pg11757 (Velveteen Rabbit, before "HERE was once", whose drop cap T is missing: write
+    "There"); delete the front matter above it, write the heading as the title should read, skip "THE END" and
+    "* * *", and for the Velveteen Rabbit the seven picture captions ("Christmas Morning" ... "At Last! At Last!").
+    pg19994.txt _data/books/aesop-for-children.json --chapter-re "^(?!CHILDREN|WITH PICTURES|MILO|CHICAGO|A LIST)([A-Z][A-Z',. -]+)$"
+    pg11.txt _data/books/alice-in-wonderland.json --chapter-re '^CHAPTER [IVXL]+\.\n(.+)$' --skip-re '^(\*[ *]*$|THE END$|\[later editions)'
+    pg271.txt _data/books/black-beauty.json --chapter-re '^\d\d (.+)$' --skip-re '^Part [IV]+$'
+    pg120.txt _data/books/treasure-island.json --chapter-re '^[IVXL]+\n(.+)$' --skip-re '^PART '
+    pg35.txt _data/books/time-machine.json --chapter-re '^(?:[IVX]+\.\n\s*(?=\S)|(?=Epilogue$))(.+)$'
+    pg174.txt _data/books/dorian-gray.json --chapter-re '^(CHAPTER [IVXL]+|THE PREFACE)\.?$' --skip-re '^(OSCAR WILDE|THE END)$'
+    pg1342.txt _data/books/pride-and-prejudice.json --chapter-re '(?i)^(chapter [ivxl]+)\.?$' --skip-re '^CHISWICK PRESS'
+    (first put "CHAPTER I." before "It is a truth universally": that heading sits inside a picture caption, and
+    delete the "/* NIND " / "/* RIGHT " / " */" letter markup)
 
 Output: {"chapters": [{"title": ..., "p": [[sentence, ...], ...]}]}. Only the text between the
 Gutenberg START/END markers is kept. A chapter starts at a line matching --chapter-re (group 1 is
@@ -39,7 +52,8 @@ BOUNDARY_RE = re.compile(r"""[.!?]+["')\]]*(?=\s+["'(\[]?[A-Z0-9])""")
 
 def title_case(text: str) -> str:
     words = string.capwords(text.lower()).split(" ")
-    return " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w for i, w in enumerate(words))
+    title = " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w for i, w in enumerate(words))
+    return re.sub(r"\b(Chapter|Part|Book|Letter) ([ivxlc]+)\b", lambda m: f"{m[1]} {m[2].upper()}", title, flags=re.I)
 
 
 def clean(text: str) -> str:
@@ -97,13 +111,16 @@ def join_syllables(text: str) -> str:
 def parse(text: str, chapter_re: str = CHAPTER_RE, skip_re: str = SKIP_RE) -> list[dict[str, object]]:
     body = re.split(r"^\*\*\* ?START OF.*$", text, maxsplit=1, flags=re.MULTILINE)[-1]
     body = re.split(r"^\*\*\* ?END OF.*$", body, maxsplit=1, flags=re.MULTILINE)[0]
+    # The reader has no pictures; a caption can span paragraphs and nest a [_Copyright_] note (Pride and Prejudice).
+    body = re.sub(r"\[Illustration(?:[^][]|\[[^][]*\])*\]", "", body)
     chapter_pattern, skip_pattern = re.compile(chapter_re), re.compile(skip_re)
     chapters: list[dict[str, object]] = []
     for block in re.split(r"\n\s*\n", body.replace("\r\n", "\n")):
         first = block.strip()
         heading = chapter_pattern.match(first)
         if heading:
-            chapters.append({"title": title_case(heading.group(1)), "p": []})
+            title = clean(heading.group(1))  # an ALL-CAPS heading gets title case, a written one stays as written
+            chapters.append({"title": title_case(title) if title.isupper() else title, "p": []})
         elif chapters and first and not skip_pattern.match(first):
             chapters[-1]["p"].append(split_sentences(clean(block)))
     chapters = [c for c in chapters if c["p"]]  # a table of contents yields headings with no text
