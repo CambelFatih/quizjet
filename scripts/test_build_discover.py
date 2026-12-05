@@ -60,12 +60,17 @@ LIBRARY = {
 
 def run() -> None:
     original_blocklist, original_news, original_library = bd.BLOCKLIST_PATH, build_news.NEWS_DIR, build_library.LIBRARY_PATH
+    original_languages = bd.LANGUAGES_PATH
     build_library.load_library()  # the committed bundle is valid
+    fixed = json.loads(bd.LANGUAGES_PATH.read_text(encoding="utf-8"))
+    assert all(bd.KEY_RE.match(k) and bd.LANGUAGE_RE.match(v) for k, v in fixed.items()), "a quiz key → a language code"
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         blocklist = tmp_path / "blocklist.json"
         blocklist.write_text('["blocked1"]', encoding="utf-8")
         bd.BLOCKLIST_PATH = blocklist
+        bd.LANGUAGES_PATH = tmp_path / "languages.json"
+        bd.LANGUAGES_PATH.write_text("{}", encoding="utf-8")
         build_news.NEWS_DIR = tmp_path / "no-news"  # the repo carries real editions once the workflow has run; this check counts pages without them
         build_library.LIBRARY_PATH = tmp_path / "library.json"
         build_library.LIBRARY_PATH.write_text(json.dumps(LIBRARY), encoding="utf-8")
@@ -230,6 +235,7 @@ def run() -> None:
                 pass
         finally:
             bd.BLOCKLIST_PATH = original_blocklist
+            bd.LANGUAGES_PATH = original_languages
             build_news.NEWS_DIR = original_news
             build_library.LIBRARY_PATH = original_library
     check_books(Path(tempfile.mkdtemp()))
@@ -279,6 +285,14 @@ def check_by_language(tmp: Path) -> None:
     assert 'class="band-stats"' not in (out / "tr" / "index.html").read_text(encoding="utf-8"), "no totals, no numbers"
     assert json.loads((out / "discover.json").read_text(encoding="utf-8"))["items"][0]["url"] == "https://quizjet.app/tr/q/good_key-1/"
     assert bd.home_locale({"language": "pt-BR"})["route"] == "pt-br" and bd.home_locale({"language": "zz"}) is None
+
+    # an owner correction wins over the export's language, but never turns an export without languages into one with
+    bd.LANGUAGES_PATH.write_text('{"good_key-1": "hi", "no_desc": "en"}', encoding="utf-8")
+    assert {i["key"]: i["language"] for i in bd.load_catalog(export)[1]} == {"good_key-1": "hi", "no_desc": "en", "url_desc": "hi"}
+    old = tmp / "old-export.json"
+    old.write_text(json.dumps(EXPORT), encoding="utf-8")
+    assert all(i["language"] == "" for i in bd.load_catalog(old)[1])
+    bd.LANGUAGES_PATH.write_text("{}", encoding="utf-8")
 
 
 def check_library(out: Path) -> None:
