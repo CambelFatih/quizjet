@@ -28,6 +28,20 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "wizard-of-oz",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "L. Frank Baum",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/55",
+    "cover": [
+      "#1d2a3f",
+      "#7fe0a0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "sherlock-holmes",
     "title": "The Adventures of Sherlock Holmes",
     "author": "Arthur Conan Doyle",

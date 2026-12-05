@@ -2,6 +2,7 @@ r"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
 
     python scripts/import_gutenberg.py pg1661.txt _data/books/sherlock-holmes.json
     python scripts/import_gutenberg.py pg84.txt _data/books/frankenstein.json --chapter-re '^((?:Letter|Chapter) [0-9]+)$'
+    python scripts/import_gutenberg.py pg55.txt _data/books/wizard-of-oz.json --chapter-re '^Chapter [IVXL]+\n(.+)$' --skip-re '^\[Illustration'
     python scripts/import_gutenberg.py pg18442.txt _data/books/fifty-famous-stories.json --join-syllables \
         --chapter-re "^(?!CONTENTS|CONCERNING|FIFTY|AMERICAN|HE NEVER|[IVX]+\. )([A-Z][A-Z',. ]+)\.$" \
         --skip-re '^(\[Illustration|[IVX]+\. |HE NEVER|\*\s+\*)'
