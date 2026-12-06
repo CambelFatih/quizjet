@@ -14,11 +14,12 @@ machine: nothing is sent to a speech service), so every visitor hears the same v
 
 Run by hand, never in CI (hours of CPU, about 4x real time on 4 cores; all books are ~180 h of audio):
     pip install kokoro-onnx                                   # and ffmpeg with libmp3lame
-    python scripts/build_audio.py --level A1,A2 --jobs 2      # chapters -> OUT/books/, _data/audio/<slug>.json
+    python scripts/build_audio.py --level A1,A2 --jobs 2      # chapters -> OUT/books/, their seconds -> OUT/index/
     python scripts/build_audio.py --words --jobs 2            # words -> OUT/words/
     python scripts/build_audio.py --upload                    # OUT -> R2 bucket quizjet-public as audio/..., then
                                                               # each file read back from cdn.quizjet.app and compared
-Commit _data/audio/*.json only after --upload: the deployed reader plays what it points at. The model files (~350 MB)
+--upload copies into _data/audio/<slug>.json only the chapters whose file it has read back from the CDN, so that
+JSON is always safe to commit (the deployed reader plays what it points at), even while a recording still runs. The model files (~350 MB)
 are downloaded once into --models and checked against their SHA-256.
 """
 from __future__ import annotations
@@ -130,15 +131,22 @@ def record_word(job: tuple) -> str:
     return word
 
 
-def index_path(slug: str) -> Path:
-    return build_books.AUDIO_DIR / f"{slug}.json"
+def read_index(path: Path) -> dict:
+    return json.loads(path.read_text()) if path.exists() else {"voice": f"Kokoro-82M v1.0 {VOICE} {SPEED}", "chapters": {}}
+
+
+def write_index(path: Path, index: dict) -> None:
+    index["chapters"] = dict(sorted(index["chapters"].items(), key=lambda kv: int(kv[0])))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.with_suffix(".part").write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.with_suffix(".part").replace(path)  # a reader of the file never sees half of it
 
 
 def chapter_jobs(books: list[dict], out: Path) -> list[tuple]:
     jobs = []
     for book in books:
         slug = book["slug"]
-        done = json.loads(index_path(slug).read_text())["chapters"] if index_path(slug).exists() else {}
+        done = read_index(out / "index" / f"{slug}.json")["chapters"]
         for n, chapter in enumerate(book["chapters"], start=1):
             text, path, rec = build_books.text_hash(chapter), out / "books" / slug / f"{n}.mp3", done.get(str(n))
             if rec and rec["text"] == text and path.exists() and sha12(path.read_bytes()) == rec["mp3"]:
@@ -159,7 +167,7 @@ def word_jobs(books: list[dict], out: Path) -> list[tuple]:
             if not (out / "words" / f"{w}.mp3").exists()]
 
 
-def record(jobs: list[tuple], work, models: Path, n_jobs: int) -> None:
+def record(jobs: list[tuple], work, models: Path, n_jobs: int, out: Path) -> None:
     if not jobs:
         print("nothing to record")
         return
@@ -169,13 +177,9 @@ def record(jobs: list[tuple], work, models: Path, n_jobs: int) -> None:
         for k, result in enumerate(pool.imap_unordered(work, jobs), start=1):
             if work is record_chapter:
                 slug, n, text, starts, mp3 = result
-                path = index_path(slug)
-                index = json.loads(path.read_text()) if path.exists() else {"voice": f"Kokoro-82M v1.0 {VOICE} {SPEED}", "chapters": {}}
+                index = read_index(out / "index" / f"{slug}.json")
                 index["chapters"][str(n)] = {"text": text, "mp3": mp3, "t": starts}
-                index["chapters"] = dict(sorted(index["chapters"].items(), key=lambda kv: int(kv[0])))
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.with_suffix(".part").write_text(json.dumps(index, separators=(",", ":")) + "\n")
-                path.with_suffix(".part").replace(path)  # a build running meanwhile never reads half a file
+                write_index(out / "index" / f"{slug}.json", index)
                 label = f"{slug} {n}"
             else:
                 label = result
@@ -237,6 +241,13 @@ def upload(out: Path) -> None:
                 ledger.write_text(json.dumps(done, indent=0, sort_keys=True))
                 print(f"uploaded {k}/{len(files)}", flush=True)
     print(f"{len(done)} files on R2")
+    for local in sorted((out / "index").glob("*.json")):  # the recorded chapters that are on R2 now -> _data/audio
+        index, path = read_index(build_books.AUDIO_DIR / local.name), build_books.AUDIO_DIR / local.name
+        for n, rec in read_index(local)["chapters"].items():
+            if done.get(f"audio/books/{local.stem}/{n}.mp3") == rec["mp3"]:
+                index["chapters"][n] = rec
+        if index["chapters"]:
+            write_index(path, index)
 
 
 def main() -> None:
@@ -254,13 +265,13 @@ def main() -> None:
         return
     books = build_books.load_books(with_audio=False)
     if args.words:
-        record(word_jobs(books, args.out), record_word, args.models, args.jobs)
+        record(word_jobs(books, args.out), record_word, args.models, args.jobs, args.out)
         return
     levels = set(args.level.split(",")) if args.level else None
     chosen = [b for b in books if (b["slug"] in args.slugs if args.slugs else not levels or b["level"] in levels)]
     if args.slugs and len(chosen) != len(args.slugs):
         sys.exit(f"unknown book: {sorted(set(args.slugs) - {b['slug'] for b in chosen})}")
-    record(chapter_jobs(chosen, args.out), record_chapter, args.models, args.jobs)
+    record(chapter_jobs(chosen, args.out), record_chapter, args.models, args.jobs, args.out)
 
 
 if __name__ == "__main__":
