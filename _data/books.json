@@ -210,6 +210,20 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "pollyanna",
+    "title": "Pollyanna",
+    "author": "Eleanor H. Porter",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/1450",
+    "cover": [
+      "#2a2a33",
+      "#f2c98a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "sherlock-holmes",
     "title": "The Adventures of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
@@ -293,6 +307,20 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "importance-of-being-earnest",
+    "title": "The Importance of Being Earnest",
+    "author": "Oscar Wilde",
+    "level": "B2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/844",
+    "cover": [
+      "#2a1a1c",
+      "#e7b0a8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "frankenstein",
     "title": "Frankenstein; or, The Modern Prometheus",
     "author": "Mary Wollstonecraft Shelley",
@@ -363,6 +391,20 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "gift-of-the-magi",
+    "title": "The Gift of the Magi and Other Stories",
+    "author": "O. Henry",
+    "level": "C1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/2776",
+    "cover": [
+      "#22191c",
+      "#f0c27a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "moby-dick",
     "title": "Moby-Dick",
     "author": "Herman Melville",
@@ -400,6 +442,20 @@
     "cover": [
       "#1c1a1e",
       "#f0928a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "franklin-autobiography",
+    "title": "The Autobiography of Benjamin Franklin",
+    "author": "Benjamin Franklin",
+    "level": "C2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/20203",
+    "cover": [
+      "#1f1a14",
+      "#e9b96e"
     ],
     "quiz": "",
     "chapterQuizzes": {}
