@@ -1,5 +1,6 @@
 /* Books shelf + reader (loaded only by /books/ pages). Themes are set on <html data-rd-theme>. */
 .reader [hidden] { display: none !important; } /* .button and .rd-row set display, which would beat [hidden] */
+.book-levels { margin: 0 0 16px; }
 .book-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin: 0 0 18px; padding: 0; list-style: none; }
 .book-list a { display: flex; gap: 18px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .2s; }
 .book-list a:hover, .book-list a:focus-visible { border-color: #b9d6f3; box-shadow: 0 8px 22px #14243b12; }

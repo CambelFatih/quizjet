@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -214,6 +215,9 @@ def run() -> None:
             shelf = (bare / "books" / "index.html").read_text(encoding="utf-8")
             assert 'href="/books/sherlock-holmes/"' in shelf and "Chapters: 12" in shelf
             assert 'href="/books/frankenstein/"' in shelf and "Chapters: 28" in shelf
+            levels = list(dict.fromkeys(b["level"] for b in build_books.load_books()))
+            assert re.findall(r'<button type="button" data-v="([^"]*)"', shelf) == [""] + levels, "one level button each, in shelf order"
+            assert shelf.count("<li data-level=") == len(build_books.load_books()), "every book carries its level"
             assert 'href="/tr/books/"' in (bare / "tr" / "index.html").read_text(encoding="utf-8"), "landing links the shelf"
 
             check_by_language(tmp_path)

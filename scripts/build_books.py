@@ -80,21 +80,43 @@ def reader_css() -> str:
     return f'    <link rel="stylesheet" href="/assets/reader.css?v={asset_version("reader.css")}">\n'
 
 
+LEVEL_SCRIPT = """    <script>
+(function () {
+  var row = document.getElementById("levels"), items = [].slice.call(document.querySelectorAll(".book-list > li"));
+  row.hidden = false;
+  row.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    var v = b.getAttribute("data-v");
+    [].forEach.call(row.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    items.forEach(function (li) { li.hidden = v !== "" && li.getAttribute("data-level") !== v; });
+  });
+})();
+    </script>
+"""
+
+
 def list_page(locale: dict[str, object], pre: str, books: list[dict[str, object]]) -> tuple[str, str, str, str]:
     """(title, description, body, extra head) of /books/."""
     c = locale["copy"]
     rows = "".join(
-        f'        <li><a href="{pre}/books/{b["slug"]}/">{cover(b)}<span class="book-info">'
+        f'        <li data-level="{e(b["level"])}"><a href="{pre}/books/{b["slug"]}/">{cover(b)}<span class="book-info">'
         f'<strong lang="en" dir="ltr">{e(b["title"])}</strong><span lang="en" dir="ltr">{e(b["author"])}</span>'
         f'<small>{e(c["bkLevel"])}: {e(b["level"])} · {e(c["bkChapters"])}: {len(b["chapters"])}</small>'
         f'<span class="book-read">{e(c["bkRead"])} <span aria-hidden="true">→</span></span></span></a></li>\n'
         for b in books
     )
+    # A level filter, as in Discover; hidden until LEVEL_SCRIPT runs, so a page without JavaScript shows no dead buttons.
+    levels = "".join(f'<button type="button" data-v="{e(v)}" aria-pressed="false">{e(v)}</button>'
+                     for v in dict.fromkeys(str(b["level"]) for b in books))
     body = (
         f'      <h1>{e(c["bkTitle"])}</h1>\n'
         f'      <p class="discover-lead">{e(c["bkLead"])}</p>\n'
+        f'      <div class="discover-filter book-levels" id="levels" role="group" aria-label="{e(c["bkLevel"])}" hidden>'
+        f'<button type="button" data-v="" aria-pressed="true">{e(c["discFilterAll"])}</button>{levels}</div>\n'
         f'      <ul class="book-list">\n{rows}      </ul>\n'
         f'      <p class="quiz-note">{e(c["bkSource"])}</p>\n'
+        + LEVEL_SCRIPT
     )
     return f'{c["bkTitle"]} — QuizJet', c["bkMeta"], body, reader_css()
 

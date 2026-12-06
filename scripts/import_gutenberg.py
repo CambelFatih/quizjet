@@ -38,6 +38,14 @@ r"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
     (first delete everything above the second "CHAPTER 1. Loomings.": contents, notes, Etymology, Extracts)
     pg219.txt _data/books/heart-of-darkness.json --chapter-re '^(PART I+)$' (first write the bare "I", "II", "III" as "PART I" ...)
     pg33.txt _data/books/scarlet-letter.json --chapter-re '^(?:[IVX]+\.\n|(?=THE CUSTOM-HOUSE$))(.+)$' --skip-re '^THE SCARLET LETTER$'
+    pg1450.txt _data/books/pollyanna.json --chapter-re '^CHAPTER [IVXL]+\. (.+)$'
+    pg844.txt _data/books/importance-of-being-earnest.json --chapter-re '^(FIRST ACT|SECOND ACT|THIRD ACT)$' \
+        --skip-re '^(SCENE|ACT DROP|TABLEAU)$' (first put each speaker before the speech: "ALGERNON.\n" → "Algernon: ")
+    pg2776.txt _data/books/gift-of-the-magi.json --chapter-re "^([A-Z][A-Z’'., À-É-]+)$" (The Four Million without
+    "Tobin's Palm" and "An Adjustment of Nature", the two stories with a racial slur, so the shelf names it a selection: "... and Other Stories")
+    pg20203.txt _data/books/franklin-autobiography.json --chapter-re '(?s)^[IVX]+\n(.+)$' (Pine's 1916 edition, for its
+    chapters: keep the lines from the first "I" to "APPENDIX", join each numeral to its title line, and delete the
+    editor's footnotes and their [n] markers, the ASCII virtue chart, the 1736 almanac pages and the transcriber's notes)
 
 Output: {"chapters": [{"title": ..., "p": [[sentence, ...], ...]}]}. Only the text between the
 Gutenberg START/END markers is kept. A chapter starts at a line matching --chapter-re (group 1 is
