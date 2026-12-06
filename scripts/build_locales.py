@@ -268,7 +268,7 @@ def render_legal_page(meta: dict[str, object], code: str, page: str, body: str) 
         f'    <a class="skip-link" href="#top">{html.escape(ui["skipToContent"])}</a>\n'
         '    <header class="site-header">\n'
         f'      <nav class="navigation page-width" aria-label="{html.escape(ui["navMainLabel"], quote=True)}">\n'
-        f'        <a class="brand" href="{home}"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
+        f'        <a class="brand" href="{home}"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
         f'        <div class="nav-links">{main_links}</div>\n'
         f'        <div class="nav-actions legal-switch">{switch}</div>\n'
         "      </nav>\n"
@@ -470,7 +470,7 @@ def not_found_page(locales: list[dict[str, object]]) -> str:
         "  <body>\n"
         '    <header class="site-header">\n'
         f'      <nav class="navigation page-width" aria-label="{e(c["navMainLabel"])}">\n'
-        '        <a class="brand" href="/"><img src="/assets/logo-96-white.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
+        '        <a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="44" height="44"><span>quizjet</span></a>\n'
         "      </nav>\n"
         "    </header>\n"
         '    <main class="discover page-width" id="top">\n'
