@@ -21,6 +21,23 @@ r"""Turn a Project Gutenberg plain-text book into the reader's chapter data.
     pg1342.txt _data/books/pride-and-prejudice.json --chapter-re '(?i)^(chapter [ivxl]+)\.?$' --skip-re '^CHISWICK PRESS'
     (first put "CHAPTER I." before "It is a truth universally": that heading sits inside a picture caption, and
     delete the "/* NIND " / "/* RIGHT " / " */" letter markup)
+    pg18155.txt _data/books/three-little-pigs.json --chapter-re '^(THE STORY OF THE THREE LITTLE PIGS)\.$' --skip-re '^(\*\s+\*|UNIFORM WITH|TOM THUMB)'
+    pg14837.txt (Tom Kitten): a line "THE TALE OF TOM KITTEN" before "Once upon a time", then --chapter-re '^(THE TALE OF TOM KITTEN)$'
+    pg2591.txt _data/books/grimms-fairy-tales.json --chapter-re "^(?!PREPARER|THE BROTHERS GRIMM|FIRST STORY|SECOND STORY)([A-Z][A-Z ,'’.-]+)$"
+    (first cut the preparer's afterword from the "*****" line after Snow-White and Rose-Red)
+    pg902.txt _data/books/happy-prince.json --skip-re '^(\[Picture|\* \*|Printed by)' \
+        --chapter-re '^(The Happy Prince|The Nightingale and the Rose|The Selfish Giant|The Devoted Friend|The Remarkable Rocket)\.$'
+    (first write the capitalised opening words in sentence case: "HIGH above" → "High above", also "SHE", "EVERY", "ONE", "THE")
+    pg113.txt _data/books/secret-garden.json --chapter-re '^CHAPTER [IVXL]+\.?\n(.+)$' --skip-re '^THE END$'
+    pg1448.txt _data/books/heidi.json --chapter-re '^CHAPTER [IVXL]+\. (.+)$'
+    pg215.txt _data/books/call-of-the-wild.json --chapter-re '^Chapter [IVX]+\. (.+)$'
+    pg103.txt _data/books/around-the-world.json --chapter-re '(?s)^CHAPTER [IVXL]+\.\n(.+)$'
+    pg1260.txt _data/books/jane-eyre.json --chapter-re '^(CHAPTER [IVXL]+)(?:—CONCLUSION)?$'
+    pg345.txt _data/books/dracula.json --chapter-re '^(CHAPTER [IVXL]+)$' (first cut the publisher's list from "THE END")
+    pg2701.txt _data/books/moby-dick.json --chapter-re '(?s)^(?:CHAPTER \d+\. |(?=Epilogue$))(.+?)\.?$'
+    (first delete everything above the second "CHAPTER 1. Loomings.": contents, notes, Etymology, Extracts)
+    pg219.txt _data/books/heart-of-darkness.json --chapter-re '^(PART I+)$' (first write the bare "I", "II", "III" as "PART I" ...)
+    pg33.txt _data/books/scarlet-letter.json --chapter-re '^(?:[IVX]+\.\n|(?=THE CUSTOM-HOUSE$))(.+)$' --skip-re '^THE SCARLET LETTER$'
 
 Output: {"chapters": [{"title": ..., "p": [[sentence, ...], ...]}]}. Only the text between the
 Gutenberg START/END markers is kept. A chapter starts at a line matching --chapter-re (group 1 is
@@ -34,7 +51,6 @@ import argparse
 import itertools
 import json
 import re
-import string
 from pathlib import Path
 
 # Defaults fit Gutenberg #1661 ("ADVENTURE I. A SCANDAL IN BOHEMIA", "VII. THE ADVENTURE OF ...").
@@ -51,7 +67,8 @@ BOUNDARY_RE = re.compile(r"""[.!?]+["')\]]*(?=\s+["'(\[]?[A-Z0-9])""")
 
 
 def title_case(text: str) -> str:
-    words = string.capwords(text.lower()).split(" ")
+    # the first letter of each word, also after an opening quote: '"There Was Someone Crying—there Was!"'
+    words = [re.sub(r"^[^a-z]*[a-z]", lambda m: m[0].upper(), w) for w in text.lower().split()]
     title = " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w for i, w in enumerate(words))
     return re.sub(r"\b(Chapter|Part|Book|Letter) ([ivxlc]+)\b", lambda m: f"{m[1]} {m[2].upper()}", title, flags=re.I)
 

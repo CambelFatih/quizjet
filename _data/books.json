@@ -42,6 +42,34 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "three-little-pigs",
+    "title": "The Story of the Three Little Pigs",
+    "author": "L. Leslie Brooke",
+    "level": "A1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/18155",
+    "cover": [
+      "#22301c",
+      "#e8b35c"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "tom-kitten",
+    "title": "The Tale of Tom Kitten",
+    "author": "Beatrix Potter",
+    "level": "A1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/14837",
+    "cover": [
+      "#2a2a1e",
+      "#e7a6b8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "fifty-famous-stories",
     "title": "Fifty Famous Stories Retold",
     "author": "James Baldwin",
@@ -84,6 +112,34 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "grimms-fairy-tales",
+    "title": "Grimms' Fairy Tales",
+    "author": "Jacob and Wilhelm Grimm",
+    "level": "A2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/2591",
+    "cover": [
+      "#1c2a1e",
+      "#f0b36a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "happy-prince",
+    "title": "The Happy Prince and Other Tales",
+    "author": "Oscar Wilde",
+    "level": "A2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/902",
+    "cover": [
+      "#141c33",
+      "#e8c25a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
@@ -121,6 +177,34 @@
     "cover": [
       "#1c2420",
       "#a8c79a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "secret-garden",
+    "title": "The Secret Garden",
+    "author": "Frances Hodgson Burnett",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/113",
+    "cover": [
+      "#1e2a1c",
+      "#e59ab0"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "heidi",
+    "title": "Heidi",
+    "author": "Johanna Spyri",
+    "level": "B1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/1448",
+    "cover": [
+      "#262238",
+      "#f0a7a0"
     ],
     "quiz": "",
     "chapterQuizzes": {}
@@ -181,6 +265,34 @@
     "chapterQuizzes": {}
   },
   {
+    "slug": "call-of-the-wild",
+    "title": "The Call of the Wild",
+    "author": "Jack London",
+    "level": "B2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/215",
+    "cover": [
+      "#152033",
+      "#7fe0b8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "around-the-world",
+    "title": "Around the World in Eighty Days",
+    "author": "Jules Verne",
+    "level": "B2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/103",
+    "cover": [
+      "#2b2214",
+      "#e2b76a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
     "slug": "frankenstein",
     "title": "Frankenstein; or, The Modern Prometheus",
     "author": "Mary Wollstonecraft Shelley",
@@ -218,6 +330,76 @@
     "cover": [
       "#231a26",
       "#b08fc8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "jane-eyre",
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "level": "C1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/1260",
+    "cover": [
+      "#1e1c26",
+      "#c7a0c8"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "dracula",
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "level": "C1",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/345",
+    "cover": [
+      "#151a22",
+      "#e89a92"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "moby-dick",
+    "title": "Moby-Dick",
+    "author": "Herman Melville",
+    "level": "C2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/2701",
+    "cover": [
+      "#16211f",
+      "#dfe6e2"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "heart-of-darkness",
+    "title": "Heart of Darkness",
+    "author": "Joseph Conrad",
+    "level": "C2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/219",
+    "cover": [
+      "#141a14",
+      "#d9a85a"
+    ],
+    "quiz": "",
+    "chapterQuizzes": {}
+  },
+  {
+    "slug": "scarlet-letter",
+    "title": "The Scarlet Letter",
+    "author": "Nathaniel Hawthorne",
+    "level": "C2",
+    "language": "en",
+    "source": "https://www.gutenberg.org/ebooks/33",
+    "cover": [
+      "#1c1a1e",
+      "#f0928a"
     ],
     "quiz": "",
     "chapterQuizzes": {}
