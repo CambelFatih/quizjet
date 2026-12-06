@@ -9,7 +9,7 @@ Quiz links ("ekiştirmeli öğrenme"): put the bot quiz key (the code /start tak
 Discover pages link with) in "quiz" for the whole book, or in "chapterQuizzes": {"3": "key"} for one
 chapter (1-based). The chapter key wins; with neither, the button just opens the bot.
 
-Recorded voice: a book with _data/audio/<slug>.json (scripts/build_audio.py) reads from an MP3 on cdn.quizjet.app.
+Recorded voice: a book with _data/audio/<slug>.json (scripts/build_audio.py) reads from an Opus file on cdn.quizjet.app.
 A chapter JSON then carries "a": {"u": the file, "t": the second each sentence starts}. A recording made from
 another text than the one published is refused, so a re-imported book never plays sentences out of step.
 """
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOOKS_PATH = ROOT / "_data" / "books.json"
 TEXT_DIR = ROOT / "_data" / "books"
 AUDIO_DIR = ROOT / "_data" / "audio"
-AUDIO_URL = "https://cdn.quizjet.app/audio/"  # R2 bucket quizjet-public, key audio/books/<slug>/<n>.mp3 and audio/words/<word>.mp3
+AUDIO_URL = "https://cdn.quizjet.app/audio/"  # R2 bucket quizjet-public, key audio/books/<slug>/<n>.webm and audio/words/<word>.webm
 BASE_URL = "https://quizjet.app"
 BOT = "QuizJetBot"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -60,7 +60,7 @@ def attach_audio(slug: str, chapters: list[dict[str, object]], audio_dir: Path) 
         if rec["text"] != text_hash(chapter) or len(rec["t"]) != sum(len(p) for p in chapter["p"]):
             raise ValueError(f"book {slug!r}: the recording of chapter {n} was made from another text; "
                              f"run scripts/build_audio.py {slug} again, or delete its entry in {path.name}")
-        chapter["a"] = {"u": f"{AUDIO_URL}books/{slug}/{n}.mp3?v={rec['mp3']}", "t": rec["t"]}
+        chapter["a"] = {"u": f"{AUDIO_URL}books/{slug}/{n}.webm?v={rec['audio']}", "t": rec["t"]}
 
 
 def load_books(books_path: Path | None = None, text_dir: Path | None = None,

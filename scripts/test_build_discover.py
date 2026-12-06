@@ -412,13 +412,13 @@ def check_books(tmp: Path) -> None:
     assert '"chapterQuizzes":{"1":"chapter_key"}' in body
     # a recording (scripts/build_audio.py) reaches the chapter JSON only while it matches the text it was made from
     chapter = {"title": "One", "p": [["Hi."]]}
-    audio = {"chapters": {"1": {"text": build_books.text_hash(chapter), "mp3": "abc123", "t": [0.0]}}}
+    audio = {"chapters": {"1": {"text": build_books.text_hash(chapter), "audio": "abc123", "t": [0.0]}}}
     (tmp / "b.json").write_text(json.dumps({"chapters": [chapter]}), encoding="utf-8")
     (tmp / "audio").mkdir(exist_ok=True)
     (tmp / "audio" / "b.json").write_text(json.dumps(audio), encoding="utf-8")
     book = build_books.load_books(tmp / "books.json", tmp, tmp / "audio")[0]
     assert json.loads(build_books.chapter_files(book)["books/b/1.json"])["a"] == {
-        "u": "https://cdn.quizjet.app/audio/books/b/1.mp3?v=abc123", "t": [0.0]}
+        "u": "https://cdn.quizjet.app/audio/books/b/1.webm?v=abc123", "t": [0.0]}
     (tmp / "b.json").write_text(json.dumps({"chapters": [{"title": "One", "p": [["Hello."]]}]}), encoding="utf-8")
     try:
         build_books.load_books(tmp / "books.json", tmp, tmp / "audio")
