@@ -1,8 +1,10 @@
 /* QuizJet book reader: sentence-synced read-aloud, word/sentence lookup, a personal word list.
    Everything runs in this page; nothing is sent to QuizJet and nothing opens a new tab.
-   - Read-aloud: the browser's own speech engine (speechSynthesis), one utterance per sentence, so
-     the highlighted sentence is always the one being spoken. Word highlight only when the engine
-     reports word boundaries; otherwise sentence-level only (no fake precision).
+   - Read-aloud: a recorded chapter (scripts/build_audio.py: one MP3 on cdn.quizjet.app and the second each
+     sentence starts) plays as a file, so the highlight follows its clock, a pause resumes mid-word and a
+     locked phone keeps reading. Everything else, and a device voice the reader picks, uses the browser's own
+     speech engine (speechSynthesis), one utterance per sentence. Word highlight only when that engine reports
+     word boundaries; otherwise sentence-level only (no fake precision).
    - Translation: tried in order, all from this page — Google's free endpoint (with meanings by part
      of speech for single words), Chrome's on-device Translator when its language pack is already
      there, then MyMemory. Each attempt has a time limit (Chrome's availability() was seen never to
@@ -39,7 +41,9 @@
   // The first version stored every default on the first visit, so a visit to the English page froze an
   // empty translation language that the Turkish page then inherited: no translation, no Translate button.
   const chosen = load(PREFS_KEY, {});
-  if (chosen.v !== 2) { delete chosen.target; chosen.v = 2; }
+  if (!(chosen.v >= 2)) delete chosen.target;
+  if (!(chosen.v >= 3)) delete chosen.voice; // picked when every book was read by the device: hear the recording once
+  chosen.v = 3;
   const prefs = Object.assign({ font: 19, spacing: "1.8", theme: "dark", view: "book", rate: 1,
     target: defaultTarget(), autoTr: false, tipSeen: false, voice: "" }, chosen);
   function setPref(name, value) { prefs[name] = value; chosen[name] = value; store(PREFS_KEY, chosen); }
@@ -56,6 +60,9 @@
   }
   let words = load(WORDS_KEY, []);
   let chapter = 1, sentences = [], spans = [], paraStarts = new Set(), active = -1, playing = false, continuous = false, run = 0, userScrollAt = 0;
+  // The recorded voice: rt = the second each sentence of this chapter starts in rec, null when it has no recording.
+  const rec = new Audio(), WORD_URL = "https://cdn.quizjet.app/audio/words/";
+  let rt = null, stopAt = Infinity, ticking = false, seekWait = false, inside = { i: -1, turns: [] };
 
   /* ---------- settings ---------- */
   function applyPrefs() {
@@ -86,7 +93,7 @@
   $("rd-set-btn").addEventListener("click", () => { if (synth) pickVoice(); setDlg.showModal(); });
 
   /* ---------- speech ---------- */
-  const synth = window.speechSynthesis;
+  const synth = window.SpeechSynthesisUtterance ? window.speechSynthesis : null; // Android WebViews (Telegram's browser) have none
   // macOS/iOS list joke and robot voices as English; they must never read a book.
   const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
   // ponytail: the Web Speech API reports no quality, so this reads the names (Edge "Online (Natural)",
@@ -100,19 +107,21 @@
   function pickVoice() {
     voices = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => score(b) - score(a));
     voice = voices.find((v) => v.voiceURI === prefs.voice) || voices[0] || null;
-    $("rd-set-form").elements.voice.replaceChildren(new Option(C.bkVoiceAuto, ""),
+    $("rd-set-form").elements.voice.replaceChildren(new Option(rt ? C.bkVoiceRec : C.bkVoiceAuto, ""),
       ...voices.filter((v) => score(v) > -40).map((v) => new Option(v.name + " (" + v.lang + ")", v.voiceURI)));
     $("rd-set-form").elements.voice.value = voice && voice.voiceURI === prefs.voice ? prefs.voice : "";
   }
-  if (synth && window.SpeechSynthesisUtterance) {
+  if (synth) {
     pickVoice();
     if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
     else synth.onvoiceschanged = pickVoice;
-  } else {
-    $("rd-player").hidden = true;
-    $("rd-voice").hidden = true;
-    $("rd-this").disabled = true;
-    $("rd-novoice").hidden = false;
+  } else $("rd-voice").hidden = true;
+  function voiceUI() { // without a speech engine only a recorded chapter can be heard
+    const any = !!synth || !!rt;
+    $("rd-player").hidden = !any;
+    $("rd-this").disabled = !any;
+    $("rd-novoice").hidden = any;
+    if (synth) pickVoice(); // "Best available" or the recording, as this chapter has it
   }
   function utter(textToSay) {
     if (!voices.length) pickVoice(); // some phones list no voices at load and never fire voiceschanged
@@ -139,11 +148,14 @@
   function stop() {
     run++;
     if (synth) synth.cancel();
+    rec.pause();
     playing = false;
     markWord(-1);
     updatePlay();
   }
   function speakFrom(i, all) {
+    if (recorded()) { playFrom(i, all); return; }
+    rec.pause();
     if (!synth || i < 0 || i >= sentences.length) return;
     const mine = ++run;
     const busy = synth.speaking || synth.pending;
@@ -193,7 +205,102 @@
     }
     return out;
   }
-  function sayWord(w) { if (!synth) return; stop(); synth.speak(utter(w)); }
+  // A word has a short recording of its own (every word of every book, the chapters' voice); without one, the device's.
+  function sayWord(w) {
+    stop();
+    const device = () => { if (synth) synth.speak(utter(w)); };
+    if (prefs.voice && synth) { device(); return; }
+    const a = new Audio(WORD_URL + encodeURIComponent(w) + ".mp3");
+    a.onerror = device;
+    a.play().catch(() => {}); // a missing file fails through onerror
+  }
+
+  /* ---------- recorded voice ---------- */
+  // Play, pause, ‹ ›, a tapped sentence and the seek bar are all a seek in one file. A single sentence stops 0.1 s
+  // before the next one starts: build_audio.py leaves at least 0.3 s of silence between sentences.
+  function recorded() { return !!rt && !prefs.voice; }
+  function seekTo(t) {
+    if (rec.readyState) { rec.currentTime = t; return; }
+    const src = rec.src;
+    seekWait = true; // nothing loaded yet: the position applies once the file's length is known
+    rec.addEventListener("loadedmetadata", () => { if (rec.src === src) rec.currentTime = t; seekWait = false; }, { once: true });
+  }
+  function playFrom(i, all) {
+    if (i < 0 || i >= sentences.length) return;
+    const mine = ++run, now = rec.currentTime;
+    if (synth) synth.cancel();
+    // ▶ after a pause inside the same sentence goes on from that very word; anything else starts the sentence.
+    const resume = all && rec.paused && now > rt[i] && (i + 1 >= rt.length || now < rt[i + 1]);
+    playing = true;
+    continuous = all;
+    stopAt = all || i + 1 >= rt.length ? Infinity : rt[i + 1] - 0.1;
+    setActive(i, 1);
+    updatePlay();
+    if (!resume) seekTo(rt[i]);
+    rec.playbackRate = prefs.rate;
+    rec.play().then(() => { if (!ticking) tick(); },
+      (err) => { if (mine === run && rt && err.name !== "AbortError") fallBack(); });
+  }
+  function fallBack() { // the file cannot be played (offline, blocked): the device voice reads this chapter
+    const was = playing, i = active, all = continuous;
+    rt = null;
+    rec.removeAttribute("src");
+    playing = false;
+    updatePlay();
+    voiceUI();
+    if (was) speakFrom(i, all);
+  }
+  // The clock, every frame while the page is in view and on each timeupdate (which also fires with the screen locked).
+  function tick() {
+    ticking = playing && recorded();
+    if (ticking) { sync(); requestAnimationFrame(tick); }
+  }
+  function sync() {
+    if (!playing || !recorded() || rec.seeking || seekWait) return;
+    const now = rec.currentTime;
+    if (now >= stopAt) { stop(); return; }
+    let i = Math.max(active, 0);
+    while (i + 1 < rt.length && now >= rt[i + 1]) i++;
+    while (i > 0 && now < rt[i]) i--;
+    if (i !== active) setActive(i, 1);
+    turnInside(i, now);
+  }
+  // A sentence longer than a page (pageTurns): turn where the voice should be by now, at an even pace through it.
+  function turnInside(i, now) {
+    if (inside.i !== i) inside = { i: i, turns: Object.entries(pageTurns(i)) };
+    if (!inside.turns.length || Date.now() - userScrollAt <= 4000) return;
+    const end = i + 1 < rt.length ? rt[i + 1] : rec.duration, at = (now - rt[i]) / (end - rt[i]) * sentences[i].length;
+    let w = null;
+    for (const [o, el] of inside.turns) if (Number(o) <= at) w = el;
+    if (w && pageOf(w) !== page) goPage(pageOf(w));
+  }
+  rec.addEventListener("timeupdate", sync);
+  rec.addEventListener("error", () => { if (rt && rec.getAttribute("src")) fallBack(); });
+  rec.addEventListener("ended", () => {
+    if (!playing || !recorded()) return;
+    run++;
+    playing = false;
+    updatePlay();
+    if (continuous) goPage(pageOf(quizBox)); // chapter done: offer the quiz
+  });
+  // Paused or resumed from outside the page: headphones, the lock screen, another app taking the sound. The events are
+  // queued, so one can arrive after the page already played or paused again: only the element's state now counts.
+  rec.addEventListener("pause", () => { if (playing && recorded() && rec.paused && !rec.ended) { run++; playing = false; updatePlay(); } });
+  rec.addEventListener("play", () => {
+    if (playing || !recorded() || rec.paused) return;
+    playing = true;
+    continuous = true;
+    stopAt = Infinity;
+    updatePlay();
+    if (!ticking) tick();
+  });
+  if (navigator.mediaSession) [["previoustrack", -1], ["nexttrack", 1]].forEach(([a, d]) => {
+    try { navigator.mediaSession.setActionHandler(a, () => step(d)); } catch (_) { /* not offered here */ }
+  });
+  function mediaInfo() {
+    if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({
+      title: D.chapters[chapter - 1], album: root.querySelector("h1").textContent, artwork: [{ src: "/assets/apple-touch-icon.png" }] });
+  }
   function updatePlay() {
     playBtn.textContent = playing && continuous ? "❚❚" : "▶";
     playBtn.setAttribute("aria-label", playing && continuous ? C.bkPause : C.bkPlay);
@@ -254,6 +361,7 @@
     const w = text.getBoundingClientRect().width;
     text.style.columnWidth = w + "px";
     stride = w + parseFloat(getComputedStyle(text).columnGap);
+    inside.i = -1; // where a long sentence crosses a page moved with the layout
     wholeAt = 1;
     const run = ++wholeRun;
     if (spans.length) {
@@ -441,6 +549,9 @@
     spans = []; // savePos() is a no-op until the new chapter is on screen
     page = 0;
     quizBox.hidden = true;
+    rt = null;
+    seekWait = false;
+    rec.removeAttribute("src");
     text.innerHTML = "<p>" + esc(C.bkLoading) + "</p>";
     fetch((D.base || "/books/" + D.slug + "/") + n + ".json")
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -448,6 +559,13 @@
         if (n !== chapter) return;
         const saved = load(POS_KEY, {});
         render(data);
+        if (data.a && data.a.t.length === sentences.length) {
+          rt = data.a.t;
+          rec.preload = "metadata"; // the length and a few KB, so the first ▶ can seek at once
+          rec.src = data.a.u;
+        }
+        voiceUI();
+        mediaInfo();
         showQuiz();
         anchor = saved.ch === n && spans[saved.top] ? saved.top : 0;
         layout();
@@ -491,7 +609,8 @@
   speedBtn.addEventListener("click", () => {
     setPref("rate", RATES[(RATES.indexOf(prefs.rate) + 1) % RATES.length]);
     applyPrefs();
-    if (playing) speakFrom(active, continuous);
+    rec.playbackRate = prefs.rate; // the recording changes pace in place; the device voice has to start the sentence again
+    if (playing && !recorded()) speakFrom(active, continuous);
   });
   seek.addEventListener("input", () => setActive(Number(seek.value), 2));
   seek.addEventListener("change", () => { if (playing) speakFrom(Number(seek.value), continuous); });
@@ -726,7 +845,7 @@
       + '<button type="button" class="rd-mini" data-act="say">🔊 ' + esc(C.bkListen) + "</button>"
       + '<button type="button" class="rd-mini" data-act="save" aria-pressed="false"></button>'
       + '<button type="button" class="rd-mini" data-act="str">文A ' + esc(C.bkTranslate) + "</button>"
-      + (synth ? '<button type="button" class="rd-mini" data-act="from">▶ ' + esc(C.bkFromHere) + "</button>" : "")
+      + (synth || rt ? '<button type="button" class="rd-mini" data-act="from">▶ ' + esc(C.bkFromHere) + "</button>" : "")
       + "</div>"
       + "<h3>" + esc(C.bkDict) + '</h3><ul class="rd-def" lang="en" dir="ltr" id="rd-def"><li>' + esc(C.bkLoading) + "</li></ul>";
     const ctx = { word: lower, i: i, tr: "" };

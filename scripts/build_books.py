@@ -8,6 +8,10 @@ assets/reader.js; the reader page itself only carries the interface text.
 Quiz links ("ekiştirmeli öğrenme"): put the bot quiz key (the code /start takes, the same one the
 Discover pages link with) in "quiz" for the whole book, or in "chapterQuizzes": {"3": "key"} for one
 chapter (1-based). The chapter key wins; with neither, the button just opens the bot.
+
+Recorded voice: a book with _data/audio/<slug>.json (scripts/build_audio.py) reads from an MP3 on cdn.quizjet.app.
+A chapter JSON then carries "a": {"u": the file, "t": the second each sentence starts}. A recording made from
+another text than the one published is refused, so a re-imported book never plays sentences out of step.
 """
 from __future__ import annotations
 
@@ -20,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BOOKS_PATH = ROOT / "_data" / "books.json"
 TEXT_DIR = ROOT / "_data" / "books"
+AUDIO_DIR = ROOT / "_data" / "audio"
+AUDIO_URL = "https://cdn.quizjet.app/audio/"  # R2 bucket quizjet-public, key audio/books/<slug>/<n>.mp3 and audio/words/<word>.mp3
 BASE_URL = "https://quizjet.app"
 BOT = "QuizJetBot"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -40,7 +46,25 @@ def script_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
-def load_books(books_path: Path | None = None, text_dir: Path | None = None) -> list[dict[str, object]]:
+def text_hash(chapter: dict[str, object]) -> str:
+    """What a chapter's recording was made from: its sentences, as they are split for the reader."""
+    return hashlib.sha256(json.dumps(chapter["p"], ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def attach_audio(slug: str, chapters: list[dict[str, object]], audio_dir: Path) -> None:
+    path = audio_dir / f"{slug}.json"
+    if not path.exists():
+        return
+    for n, rec in json.loads(path.read_text(encoding="utf-8"))["chapters"].items():
+        chapter = chapters[int(n) - 1] if 1 <= int(n) <= len(chapters) else {"p": []}
+        if rec["text"] != text_hash(chapter) or len(rec["t"]) != sum(len(p) for p in chapter["p"]):
+            raise ValueError(f"book {slug!r}: the recording of chapter {n} was made from another text; "
+                             f"run scripts/build_audio.py {slug} again, or delete its entry in {path.name}")
+        chapter["a"] = {"u": f"{AUDIO_URL}books/{slug}/{n}.mp3?v={rec['mp3']}", "t": rec["t"]}
+
+
+def load_books(books_path: Path | None = None, text_dir: Path | None = None,
+               audio_dir: Path | None = None, with_audio: bool = True) -> list[dict[str, object]]:
     books = []
     for meta in json.loads((books_path or BOOKS_PATH).read_text(encoding="utf-8")):
         slug = str(meta["slug"])
@@ -55,6 +79,8 @@ def load_books(books_path: Path | None = None, text_dir: Path | None = None) -> 
                 raise ValueError(f"book {slug!r}: quiz key {key!r} ({where}) is not a Telegram start code")
             if where != "book" and not (where.isdigit() and 1 <= int(where) <= len(chapters)):
                 raise ValueError(f"book {slug!r}: chapterQuizzes has no chapter {where!r}")
+        if with_audio:  # build_audio.py reads the text without it: a stale recording is what it is there to replace
+            attach_audio(slug, chapters, audio_dir or AUDIO_DIR)
         books.append({**meta, "chapters": chapters})
     return books
 
