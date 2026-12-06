@@ -1,4 +1,4 @@
-"""Recorded read-aloud for /books/: one MP3 per chapter and one per word, served from cdn.quizjet.app.
+"""Recorded read-aloud for /books/: one audio file per chapter and one per word, served from cdn.quizjet.app.
 
 The reader (assets/reader.js) used to read only with the visitor's own speech engine, which sounds different on every
 device and robotic on many phones. This records the text once with Kokoro-82M (open weights, Apache-2.0, run on this
@@ -9,18 +9,23 @@ machine: nothing is sent to a speech service), so every visitor hears the same v
   to _data/audio/<slug>.json with a hash of the text; build_books puts them into the chapter JSON and refuses a
   recording of another text.
 - A word: every word of every book (the reader's WORD_RE, lower-cased; spoken in its most frequent spelling) is
-  audio/words/<word>.mp3, for the 🔊 of the word panel and the word list. The reader falls back to the device voice
+  audio/words/<word>.webm, for the 🔊 of the word panel and the word list. The reader falls back to the device voice
   for a word that has no file (news words, a new book's words before this ran).
+- The format: Opus at 32 kbit/s in WebM (owner 2026-12-06). Against the uncompressed output it scored PESQ 4.44, MP3 at
+  64 kbit/s 4.41, at half the size; browsers seek it as exactly. iPhones before iOS 17.4 cannot play it: the reader
+  checks canPlayType and uses the device voice there.
+- Where: on this machine only, never on GitHub Actions (owner 2026-12-06). A run resumes: a chapter is skipped when
+  the committed _data/audio/<slug>.json (verified on R2) or OUT/index/ already has it in this voice and format.
 
 Run by hand, never in CI (hours of CPU, about 4x real time on 4 cores; all books are ~180 h of audio):
-    pip install kokoro-onnx                                   # and ffmpeg with libmp3lame
+    pip install kokoro-onnx                                   # and ffmpeg with libopus
     python scripts/build_audio.py --level A1,A2 --jobs 2      # chapters -> OUT/books/, their seconds -> OUT/index/
     python scripts/build_audio.py --words --jobs 2            # words -> OUT/words/
     python scripts/build_audio.py --upload                    # OUT -> R2 bucket quizjet-public as audio/..., then
                                                               # each file read back from cdn.quizjet.app and compared
 --upload copies into _data/audio/<slug>.json only the chapters whose file it has read back from the CDN, so that
-JSON is always safe to commit (the deployed reader plays what it points at), even while a recording still runs. The model files (~350 MB)
-are downloaded once into --models and checked against their SHA-256.
+JSON is always safe to commit (the deployed reader plays what it points at), even while a recording still runs.
+The model files (~350 MB) are downloaded once into --models and checked against their SHA-256.
 """
 from __future__ import annotations
 
@@ -51,7 +56,8 @@ MODEL_FILES = {  # kokoro-onnx model-files-v1.0, full precision (the int8 file i
 VOICE, LANG, SPEED = "bf_emma", "en-gb", 0.95  # British, a touch slower than Kokoro's default for learners
 SR = 24000
 SENTENCE_GAP, PARAGRAPH_GAP = 0.3, 0.7  # seconds; reader.js stops a single sentence 0.1 s before the next one starts
-BITRATE = "64k"  # constant bitrate: browsers seek a CBR MP3 to the exact second
+EXT, CONTENT_TYPE, ENCODE = "webm", "audio/webm", ["-c:a", "libopus", "-b:a", "32k", "-f", "webm"]
+MADE_BY = f"Kokoro-82M v1.0 {VOICE} {SPEED}, opus 32k"  # an index made otherwise (the first MP3s) is recorded again
 COMMENT = "Synthetic speech (Kokoro-82M, voice bf_emma), quizjet.app"
 WORD_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")  # the same as WORD_RE in assets/reader.js
 BUCKET, CDN = "quizjet-public", "https://cdn.quizjet.app/"
@@ -100,11 +106,11 @@ def say(text: str):
     return audio
 
 
-def write_mp3(samples, path: Path) -> str:
+def write_audio(samples, path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")  # --upload may run meanwhile: it only ever sees whole files
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
-                    "-c:a", "libmp3lame", "-b:a", BITRATE, "-metadata", "comment=" + COMMENT, "-f", "mp3", str(part)],
+                    *ENCODE, "-metadata", "comment=" + COMMENT, str(part)],
                    input=samples.astype("<f4").tobytes(), check=True)
     part.replace(path)
     return sha12(path.read_bytes())
@@ -122,17 +128,18 @@ def record_chapter(job: tuple) -> tuple:
             starts.append(round(at / SR, 2))
             parts.append(say(sentence))
             at += len(parts[-1])
-    return slug, n, text, starts, write_mp3(np.concatenate(parts), Path(out) / "books" / slug / f"{n}.mp3")
+    return slug, n, text, starts, write_audio(np.concatenate(parts), Path(out) / "books" / slug / f"{n}.{EXT}")
 
 
 def record_word(job: tuple) -> str:
     word, spelling, out = job
-    write_mp3(say(spelling + "."), Path(out) / "words" / f"{word}.mp3")  # the full stop: a statement, not a question
+    write_audio(say(spelling + "."), Path(out) / "words" / f"{word}.{EXT}")  # the full stop: a statement, not a question
     return word
 
 
 def read_index(path: Path) -> dict:
-    return json.loads(path.read_text()) if path.exists() else {"voice": f"Kokoro-82M v1.0 {VOICE} {SPEED}", "chapters": {}}
+    index = json.loads(path.read_text()) if path.exists() else {}
+    return index if index.get("voice") == MADE_BY else {"voice": MADE_BY, "chapters": {}}
 
 
 def write_index(path: Path, index: dict) -> None:
@@ -146,10 +153,13 @@ def chapter_jobs(books: list[dict], out: Path) -> list[tuple]:
     jobs = []
     for book in books:
         slug = book["slug"]
-        done = read_index(out / "index" / f"{slug}.json")["chapters"]
+        local = read_index(out / "index" / f"{slug}.json")["chapters"]
+        published = read_index(build_books.AUDIO_DIR / f"{slug}.json")["chapters"]  # already on R2
         for n, chapter in enumerate(book["chapters"], start=1):
-            text, path, rec = build_books.text_hash(chapter), out / "books" / slug / f"{n}.mp3", done.get(str(n))
-            if rec and rec["text"] == text and path.exists() and sha12(path.read_bytes()) == rec["mp3"]:
+            text, path, rec = build_books.text_hash(chapter), out / "books" / slug / f"{n}.{EXT}", local.get(str(n))
+            if rec and rec["text"] == text and path.exists() and sha12(path.read_bytes()) == rec["audio"]:
+                continue
+            if published.get(str(n), {}).get("text") == text:
                 continue
             jobs.append((slug, n, text, chapter["p"], str(out)))
     return jobs
@@ -164,7 +174,7 @@ def word_jobs(books: list[dict], out: Path) -> list[tuple]:
                     for m in WORD_RE.finditer(sentence):
                         spellings.setdefault(m[0].lower().replace("’", "'"), Counter())[m[0]] += 1
     return [(w, c.most_common(1)[0][0], str(out)) for w, c in sorted(spellings.items())
-            if not (out / "words" / f"{w}.mp3").exists()]
+            if not (out / "words" / f"{w}.{EXT}").exists()]
 
 
 def record(jobs: list[tuple], work, models: Path, n_jobs: int, out: Path) -> None:
@@ -176,9 +186,9 @@ def record(jobs: list[tuple], work, models: Path, n_jobs: int, out: Path) -> Non
     with Pool(n_jobs, _start, (str(models), max(1, (os.cpu_count() or 2) // n_jobs))) as pool:
         for k, result in enumerate(pool.imap_unordered(work, jobs), start=1):
             if work is record_chapter:
-                slug, n, text, starts, mp3 = result
+                slug, n, text, starts, digest = result
                 index = read_index(out / "index" / f"{slug}.json")
-                index["chapters"][str(n)] = {"text": text, "mp3": mp3, "t": starts}
+                index["chapters"][str(n)] = {"text": text, "audio": digest, "t": starts}
                 write_index(out / "index" / f"{slug}.json", index)
                 label = f"{slug} {n}"
             else:
@@ -205,18 +215,18 @@ def api(method: str, path: str, body: bytes | None = None, headers: dict | None 
 
 
 def upload(out: Path) -> None:
-    """Every MP3 under OUT to R2, then each one read back from the CDN and compared."""
+    """Every recorded file under OUT to R2, then each one read back from the CDN and compared."""
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID") or api("GET", "accounts")["result"][0]["id"]
     ledger = out / "uploaded.json"  # key -> sha12 of what is on R2, so a re-run sends only new or changed files
     done = json.loads(ledger.read_text()) if ledger.exists() else {}
-    files = [p for p in sorted(out.rglob("*.mp3")) if done.get("audio/" + p.relative_to(out).as_posix()) != sha12(p.read_bytes())]
+    files = [p for p in sorted(out.rglob(f"*.{EXT}")) if done.get("audio/" + p.relative_to(out).as_posix()) != sha12(p.read_bytes())]
     # R2 reports usage a few hours late, and a replaced file is counted twice here: both err on the safe side.
     used = sum(int(api("GET", f"accounts/{account}/r2/buckets/{b}/usage", headers={"cf-r2-jurisdiction": "eu"})["result"]["payloadSize"])
                for b in R2_BUCKETS)
     new = sum(p.stat().st_size for p in files)
     print(f"R2: {used / 1e9:.2f} GB used + {new / 1e9:.2f} GB to send, limit {R2_LIMIT / 1e9:.0f} GB", flush=True)
     if used + new > R2_LIMIT:
-        sys.exit("refused: this would pass R2_LIMIT in scripts/build_audio.py (a lower BITRATE or fewer books, or raise it)")
+        sys.exit("refused: this would pass R2_LIMIT in scripts/build_audio.py (fewer books, or raise it on purpose)")
     lock, slot = threading.Lock(), [0.0]
 
     def send(path: Path) -> tuple[str, str]:
@@ -225,7 +235,7 @@ def upload(out: Path) -> None:
         time.sleep(max(0.0, wait))
         key, data = "audio/" + path.relative_to(out).as_posix(), path.read_bytes()
         api("PUT", f"accounts/{account}/r2/buckets/{BUCKET}/objects/{urllib.parse.quote(key)}", data,
-            {"cf-r2-jurisdiction": "eu", "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400"})
+            {"cf-r2-jurisdiction": "eu", "Content-Type": CONTENT_TYPE, "Cache-Control": "public, max-age=86400"})
         # The query string is a fresh cache key, so this reads R2 and not an older copy at the edge.
         check = urllib.request.Request(f"{CDN}{urllib.parse.quote(key)}?v={sha12(data)}",
                                        headers={"User-Agent": "quizjet-build-audio"})  # Cloudflare refuses Python-urllib
@@ -244,7 +254,7 @@ def upload(out: Path) -> None:
     for local in sorted((out / "index").glob("*.json")):  # the recorded chapters that are on R2 now -> _data/audio
         index, path = read_index(build_books.AUDIO_DIR / local.name), build_books.AUDIO_DIR / local.name
         for n, rec in read_index(local)["chapters"].items():
-            if done.get(f"audio/books/{local.stem}/{n}.mp3") == rec["mp3"]:
+            if done.get(f"audio/books/{local.stem}/{n}.{EXT}") == rec["audio"]:
                 index["chapters"][n] = rec
         if index["chapters"]:
             write_index(path, index)

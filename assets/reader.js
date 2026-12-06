@@ -1,6 +1,6 @@
 /* QuizJet book reader: sentence-synced read-aloud, word/sentence lookup, a personal word list.
    Everything runs in this page; nothing is sent to QuizJet and nothing opens a new tab.
-   - Read-aloud: a recorded chapter (scripts/build_audio.py: one MP3 on cdn.quizjet.app and the second each
+   - Read-aloud: a recorded chapter (scripts/build_audio.py: one Opus file on cdn.quizjet.app and the second each
      sentence starts) plays as a file, so the highlight follows its clock, a pause resumes mid-word and a
      locked phone keeps reading. Everything else, and a device voice the reader picks, uses the browser's own
      speech engine (speechSynthesis), one utterance per sentence. Word highlight only when that engine reports
@@ -61,7 +61,8 @@
   let words = load(WORDS_KEY, []);
   let chapter = 1, sentences = [], spans = [], paraStarts = new Set(), active = -1, playing = false, continuous = false, run = 0, userScrollAt = 0;
   // The recorded voice: rt = the second each sentence of this chapter starts in rec, null when it has no recording.
-  const rec = new Audio(), WORD_URL = "https://cdn.quizjet.app/audio/words/";
+  // Opus in WebM (scripts/build_audio.py): every current browser; iPhones before iOS 17.4 keep the device voice.
+  const rec = new Audio(), WORD_URL = "https://cdn.quizjet.app/audio/words/", OPUS = !!rec.canPlayType('audio/webm; codecs="opus"');
   let rt = null, stopAt = Infinity, ticking = false, seekWait = false, inside = { i: -1, turns: [] };
 
   /* ---------- settings ---------- */
@@ -209,8 +210,8 @@
   function sayWord(w) {
     stop();
     const device = () => { if (synth) synth.speak(utter(w)); };
-    if (prefs.voice && synth) { device(); return; }
-    const a = new Audio(WORD_URL + encodeURIComponent(w) + ".mp3");
+    if ((prefs.voice && synth) || !OPUS) { device(); return; }
+    const a = new Audio(WORD_URL + encodeURIComponent(w) + ".webm");
     a.onerror = device;
     a.play().catch(() => {}); // a missing file fails through onerror
   }
@@ -559,7 +560,7 @@
         if (n !== chapter) return;
         const saved = load(POS_KEY, {});
         render(data);
-        if (data.a && data.a.t.length === sentences.length) {
+        if (OPUS && data.a && data.a.t.length === sentences.length) {
           rt = data.a.t;
           rec.preload = "metadata"; // the length and a few KB, so the first ▶ can seek at once
           rec.src = data.a.u;
