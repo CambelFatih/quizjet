@@ -206,17 +206,20 @@ def api(method: str, path: str, body: bytes | None = None, headers: dict | None 
 def fetch(req: urllib.request.Request) -> bytes:
     """The response body, retried on what waiting can fix: 429, 5xx and a dropped connection (2026-12-06: a reset
     from the CDN in the middle of a read-back ended an upload of thousands of files)."""
-    for attempt in range(6):
+    for attempt in range(10):  # about 6 minutes: Cloudflare blocks the whole API for 5 after its rate limit is passed
+        wait = min(2 ** attempt, 60)
         try:
             with urllib.request.urlopen(req, timeout=60) as res:
                 return res.read()
         except urllib.error.HTTPError as err:
             if err.code != 429 and err.code < 500:
                 raise
+            after = err.headers.get("Retry-After", "")
+            wait = max(wait, int(after) if after.isdigit() else 0)
         except OSError:  # URLError, a reset connection, a timeout
             pass
-        time.sleep(2 ** attempt)
-    raise RuntimeError(f"{req.get_method()} {req.full_url}: gave up after 6 attempts")
+        time.sleep(wait)
+    raise RuntimeError(f"{req.get_method()} {req.full_url}: gave up after 10 attempts")
 
 
 def upload(out: Path) -> None:
@@ -235,8 +238,10 @@ def upload(out: Path) -> None:
     lock, slot = threading.Lock(), [0.0]
 
     def send(path: Path) -> tuple[str, str]:
-        with lock:  # the Cloudflare API allows 1200 requests per 5 minutes: keep all threads under 3.5 a second
-            wait, slot[0] = slot[0] - time.monotonic(), max(slot[0], time.monotonic()) + 1 / 3.5
+        # The Cloudflare API allows 1200 requests per 5 minutes for the whole account, dashboard and other tools
+        # included: 2.5 a second leaves a third of it to them (2026-12-06: an upload found the API blocked).
+        with lock:
+            wait, slot[0] = slot[0] - time.monotonic(), max(slot[0], time.monotonic()) + 1 / 2.5
         time.sleep(max(0.0, wait))
         key, data = "audio/" + path.relative_to(out).as_posix(), path.read_bytes()
         api("PUT", f"accounts/{account}/r2/buckets/{BUCKET}/objects/{urllib.parse.quote(key)}", data,
