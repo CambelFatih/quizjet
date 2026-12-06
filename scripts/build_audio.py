@@ -199,19 +199,24 @@ def record(jobs: list[tuple], work, models: Path, n_jobs: int, out: Path) -> Non
 
 def api(method: str, path: str, body: bytes | None = None, headers: dict | None = None) -> dict:
     token = os.environ.get("CLOUDFLARE_API_TOKEN") or sys.exit("CLOUDFLARE_API_TOKEN is not set")
-    req = urllib.request.Request(API + path, data=body, method=method,
-                                 headers={"Authorization": "Bearer " + token, **(headers or {})})
+    return json.loads(fetch(urllib.request.Request(API + path, data=body, method=method,
+                                                   headers={"Authorization": "Bearer " + token, **(headers or {})})) or b"{}")
+
+
+def fetch(req: urllib.request.Request) -> bytes:
+    """The response body, retried on what waiting can fix: 429, 5xx and a dropped connection (2026-12-06: a reset
+    from the CDN in the middle of a read-back ended an upload of thousands of files)."""
     for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=60) as res:
-                return json.loads(res.read() or b"{}")
+                return res.read()
         except urllib.error.HTTPError as err:
             if err.code != 429 and err.code < 500:
                 raise
-        except urllib.error.URLError:
+        except OSError:  # URLError, a reset connection, a timeout
             pass
         time.sleep(2 ** attempt)
-    raise RuntimeError(f"{method} {path}: gave up after 6 attempts")
+    raise RuntimeError(f"{req.get_method()} {req.full_url}: gave up after 6 attempts")
 
 
 def upload(out: Path) -> None:
@@ -239,9 +244,8 @@ def upload(out: Path) -> None:
         # The query string is a fresh cache key, so this reads R2 and not an older copy at the edge.
         check = urllib.request.Request(f"{CDN}{urllib.parse.quote(key)}?v={sha12(data)}",
                                        headers={"User-Agent": "quizjet-build-audio"})  # Cloudflare refuses Python-urllib
-        with urllib.request.urlopen(check, timeout=60) as res:
-            if res.read() != data:
-                raise RuntimeError(f"{key}: the CDN serves other bytes than were uploaded")
+        if fetch(check) != data:
+            raise RuntimeError(f"{key}: the CDN serves other bytes than were uploaded")
         return key, sha12(data)
 
     with ThreadPoolExecutor(6) as pool:
