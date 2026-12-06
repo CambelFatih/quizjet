@@ -54,6 +54,9 @@ BITRATE = "64k"  # constant bitrate: browsers seek a CBR MP3 to the exact second
 COMMENT = "Synthetic speech (Kokoro-82M, voice bf_emma), quizjet.app"
 WORD_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")  # the same as WORD_RE in assets/reader.js
 BUCKET, CDN = "quizjet-public", "https://cdn.quizjet.app/"
+# R2's free 10 GB is for the whole account, the bot's private user-media bucket included. --upload refuses to go past
+# this; raise it on purpose (past 10 GB, R2 bills about $0.015 per GB-month).
+R2_BUCKETS, R2_LIMIT = ("quizjet-public", "quizjet-media"), 9 * 10**9
 API = "https://api.cloudflare.com/client/v4/"
 
 
@@ -203,6 +206,13 @@ def upload(out: Path) -> None:
     ledger = out / "uploaded.json"  # key -> sha12 of what is on R2, so a re-run sends only new or changed files
     done = json.loads(ledger.read_text()) if ledger.exists() else {}
     files = [p for p in sorted(out.rglob("*.mp3")) if done.get("audio/" + p.relative_to(out).as_posix()) != sha12(p.read_bytes())]
+    # R2 reports usage a few hours late, and a replaced file is counted twice here: both err on the safe side.
+    used = sum(int(api("GET", f"accounts/{account}/r2/buckets/{b}/usage", headers={"cf-r2-jurisdiction": "eu"})["result"]["payloadSize"])
+               for b in R2_BUCKETS)
+    new = sum(p.stat().st_size for p in files)
+    print(f"R2: {used / 1e9:.2f} GB used + {new / 1e9:.2f} GB to send, limit {R2_LIMIT / 1e9:.0f} GB", flush=True)
+    if used + new > R2_LIMIT:
+        sys.exit("refused: this would pass R2_LIMIT in scripts/build_audio.py (a lower BITRATE or fewer books, or raise it)")
     lock, slot = threading.Lock(), [0.0]
 
     def send(path: Path) -> tuple[str, str]:
