@@ -1,4 +1,4 @@
-"""Books pages: /books/ (the shelf) and /books/<slug>/ (the reader), in all 18 languages.
+"""Books pages: /books/ (the shelf) and /books/<slug>/ (the reader), in all 19 languages.
 
 build_discover.build() calls this and wraps each page in the site frame. Book metadata is
 _data/books.json; the text is _data/books/<slug>.json (made by scripts/import_gutenberg.py). Each

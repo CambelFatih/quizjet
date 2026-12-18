@@ -1,4 +1,4 @@
-"""Library pages: /library/ (the shelves, in all 18 languages) and one page per pack, in the pack's language.
+"""Library pages: /library/ (the shelves, in all 19 languages) and one page per pack, in the pack's language.
 
 build_discover.build() calls this and wraps each page in the site frame. The data is _data/library.json, the same
 bundle the bot embeds (quizjet-bot Presentation/WebHook/Shelves/shelves.json), written by quizjet-sentetik-veri:

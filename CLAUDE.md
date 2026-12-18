@@ -7,7 +7,7 @@ Discover export.
 ## Build and checks
 
 ```
-python scripts/build_locales.py            # regenerates the 18 landing pages, legal pages, 404.html, sitemap.xml — commit the output
+python scripts/build_locales.py            # regenerates the 19 landing pages, legal pages, 404.html, sitemap.xml — commit the output
 python scripts/build_locales.py --check    # ...and these four are the gate: run all before a PR
 python scripts/check_seo.py
 python scripts/test_build_discover.py
@@ -24,7 +24,7 @@ runs `build_news.py --generate`; the committed editions stay published.
 
 - Every section has one English name: `/discover/`, `/books/<slug>/`, `/news/<date>/`, `/q/<key>/`, `/library/<slug>/`,
   `privacy.html`, `terms.html`, `support.html`. The language is only a prefix (`/tr/`, `/pt-br/`); the
-  rest of the address is identical in all 18 languages. **UI text is localized through
+  rest of the address is identical in all 19 languages. **UI text is localized through
   `_data/locales.json`; paths are not.**
 - The allowed names live in `build_discover.ROUTES` and nowhere else; `test_build_discover.py` pins the
   built tree against that set and `check_seo.py` rejects a link to any other generated route. A new
@@ -53,8 +53,8 @@ runs `build_news.py --generate`; the committed editions stay published.
 | Book voice | `scripts/build_audio.py`, run by hand on the session machine, **never on GitHub Actions** (owner 2026-12-06: cost) (owner 2026-12-06: the device voices sounded poor): Kokoro-82M (open weights, Apache-2.0, run locally, no API cost), voice `bf_emma`, one file per chapter (sentence by sentence with fixed gaps, so the start seconds are exact) and one per word of every book, **Opus 32 kbit/s in WebM** (owner 2026-12-06: half of MP3 64k, PESQ 4.44 vs 4.41; iPhones before iOS 17.4 get the device voice via `canPlayType`); on R2 `quizjet-public` (`cdn.quizjet.app/audio/books/<slug>/<n>.webm`, `audio/words/<word>.webm`). The seconds and a hash of the text are `_data/audio/<slug>.json`, written by `--upload` only for files it read back from the CDN (always safe to commit); a run resumes from it; `--upload` refuses to pass 9 GB on the R2 account (both buckets share the free 10 GB); `build_books` refuses a recording of another text. All 32 books are recorded: 927 chapters, recording completed 2026-12-09. The reader falls back to the device voice for anything without a file | chapter JSON `"a"` |
 | News | `_data/news/<date>.json`; generation **off since 2026-11-11** (owner decision), the committed editions stay (`scripts/build_news.py`) | `/news/`, `/news/<date>/` |
 | Reader | `assets/reader.js`, `assets/reader.css` (books and news share it; copy keys `bk*`, `nw*`) | |
-| Fonts, icons | `assets/fonts/` (DM Sans variable + Manrope 700, SIL OFL; the 18 language flags as a Twemoji Country Flags subset, CC-BY 4.0; declared in `styles.css`; no third-party request), `assets/og-image.png` 1200×630, `assets/apple-touch-icon.png`, `manifest.webmanifest`; pictures made with OpenAI `gpt-image-2.6-sunburst` (2026-12-01), never with text in them (18 languages): `assets/shelves/<shelf or MKQA topic id>.webp` 96 px (`build_library.art`, else the emoji) and `assets/books/<slug>.webp` 240×360 behind the HTML title (`build_books.cover`, else the CSS gradient) | |
-| Library | `_data/library.json` = the bot's Shelves bundle (`build_packs.py --export ../quizjet/_data/library.json` in `quizjet-sentetik-veri`, the same file as the bot's `Presentation/WebHook/Shelves/shelves.json`) → `scripts/build_library.py`; player `assets/library.js` (copy keys `lb*`, imported from the bot's `miniapp.ui.shelves.*`/`miniapp.ui.play.*`) | `/library/` in 18 languages, laid out like the miniapp (`kutuphane.html`): two tabs (owner decision 2026-11-16) — Trivia (`lbTabTrivia`: Open Trivia DB's seven shelves, a shelf at `#<shelf>` with level and topic filters) and Curious Questions (`lbShelf_mkqa`: MKQA's eight topics, `lbTopic_*`, a topic at `#mkqa-<topic>` with a level filter); `#curious` opens the second tab, the last tab is remembered, each shelf credits its own sources for the chosen quiz language (owner 2026-11-29: a credit per tab put Open Trivia DB under the books shelf; the root lists shelves, so it carries no credit), and filter values of other languages are hidden. QuizJet's own questions (source `synthetic`: the Turkish ATAM series, owner decision 2026-11-28; the English quizzes on the books of `/books/`, shelf `books`, owner 2026-11-29) are credited "© QuizJet" and never name the books they were researched from. A video question (shelf `math`, QuizJet Studio's
+| Fonts, icons | `assets/fonts/` (DM Sans variable + Manrope 700, SIL OFL; the 19 language flags as a Twemoji Country Flags subset, CC-BY 4.0; declared in `styles.css`; no third-party request), `assets/og-image.png` 1200×630, `assets/apple-touch-icon.png`, `manifest.webmanifest`; pictures made with OpenAI `gpt-image-2.6-sunburst` (2026-12-01), never with text in them (19 languages): `assets/shelves/<shelf or MKQA topic id>.webp` 96 px (`build_library.art`, else the emoji) and `assets/books/<slug>.webp` 240×360 behind the HTML title (`build_books.cover`, else the CSS gradient) | |
+| Library | `_data/library.json` = the bot's Shelves bundle (`build_packs.py --export ../quizjet/_data/library.json` in `quizjet-sentetik-veri`, the same file as the bot's `Presentation/WebHook/Shelves/shelves.json`) → `scripts/build_library.py`; player `assets/library.js` (copy keys `lb*`, imported from the bot's `miniapp.ui.shelves.*`/`miniapp.ui.play.*`) | `/library/` in 19 languages, laid out like the miniapp (`kutuphane.html`): two tabs (owner decision 2026-11-16) — Trivia (`lbTabTrivia`: Open Trivia DB's seven shelves, a shelf at `#<shelf>` with level and topic filters) and Curious Questions (`lbShelf_mkqa`: MKQA's eight topics, `lbTopic_*`, a topic at `#mkqa-<topic>` with a level filter); `#curious` opens the second tab, the last tab is remembered, each shelf credits its own sources for the chosen quiz language (owner 2026-11-29: a credit per tab put Open Trivia DB under the books shelf; the root lists shelves, so it carries no credit), and filter values of other languages are hidden. QuizJet's own questions (source `synthetic`: the Turkish ATAM series, owner decision 2026-11-28; the English quizzes on the books of `/books/`, shelf `books`, owner 2026-11-29) are credited "© QuizJet" and never name the books they were researched from. A video question (shelf `math`, QuizJet Studio's
 wordless videos, owner 2026-11-29; `video`: `question`/`solution`/`poster` in the bundle) plays its question clip with the
 question and its solution clip after the answer, then waits for Next (owner 2026-12-03: no auto-advance); the clips are served from Cloudflare R2 since 2026-12-01 (`https://cdn.quizjet.app/video/<topic>/`, public bucket `quizjet-public`); the first copies stay in `assets/video/<topic>/` (`logarithm/`, `kpss/`) because quizzes the bot already imported keep that URL — never delete them. A pack page ONCE, in its language (`/library/<slug>/`, `/tr/library/<slug>/`): the quiz's home with Play here / Start privately / Start in a group (the start code is the bot's own, `build_library.telegram_key`, pinned against .NET), and the player like `oyna.html` (30 s, auto next, Previous/Next, result list), nothing sent. Built at deploy; a retired pack vanishes with the next export |
 | Order of sections | owner decision 2026-11-15: the Library comes first — first link in every menu (`build_locales.render_legal_page`, `build_discover.shell`, the template, the 404 page), the hero's second link and the first landing card. Discover stays, second, labelled `navCommunity` (one word: a longer label wrapped the menu at 1100 px); its card title is "Community quizzes: {count}". Revisit when the Library has Turkish packs (Discover is 315 of 317 Turkish) | |
@@ -62,12 +62,12 @@ question and its solution clip after the answer, then waits for Next (owner 2026
 
 ## Rules that the checks enforce
 
-- Every copy key exists in all 18 locales (`build_locales --check`); English owns `/`, Turkish `/tr/`.
+- Every copy key exists in all 19 locales (`build_locales --check`); English owns `/`, Turkish `/tr/`.
 - Nothing under `scripts/`, nothing starting with `_` or `.` is published (`build_discover.publishable`).
 - Generated pages carry no `data-copy`, exactly one `h1`, a versioned stylesheet URL, hreflang for all
-  18 languages; the committed `sitemap.xml` lists the landing pages only (generated routes are added at build).
+  19 languages; the committed `sitemap.xml` lists the landing pages only (generated routes are added at build).
 - Every landing page carries one JSON-LD graph (WebSite, Organization, SoftwareApplication), a title of 25–70
-  and a description of 50–160 characters (`seoTitle`/`seoDescription`, `{languages}` = live count), links to all 18
+  and a description of 50–160 characters (`seoTitle`/`seoDescription`, `{languages}` = live count), links to all 19
   language pages from the language grid, and only `t.me` links whose `?start=` payload is in
   `build_locales.START_PAYLOADS` (anything else answers "Quiz not found." in the bot; `startgroup` never).
 - The deployed sitemap adds `<lastmod>` only where a date is known (news editions, quiz creation dates) and the six
@@ -84,7 +84,7 @@ question and its solution clip after the answer, then waits for Next (owner 2026
   economic effects); a story or report link used in the last 3 days is not picked again. The business desk is in
   `ANALYSIS_DESKS`: not one story but the day's US stock market across dimensions (market, drivers, geopolitical
   risk, risk appetite/fear, Magnificent Seven, what next), a 380–480-word text, skipped below 14 facts / 3 reports.
-- User-facing text is never hardcoded in a script: add a key to all 18 locales.
+- User-facing text is never hardcoded in a script: add a key to all 19 locales.
 
 ## Working loop
 

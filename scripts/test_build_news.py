@@ -166,7 +166,7 @@ def run() -> None:
         finally:
             bn.NEWS_DIR = original_dir
 
-        assert sum(1 for _ in out.rglob("news/2026-11-06/index.html")) == 18, "one reader per language"
+        assert sum(1 for _ in out.rglob("news/2026-11-06/index.html")) == len(bd.LOCALES), "one reader per language"
         assert (out / "news" / "2026-11-06" / "1.json").is_file() and not (out / "tr" / "news" / "2026-11-06" / "1.json").exists()
         chapter = json.loads((out / "news" / "2026-11-06" / "2.json").read_text(encoding="utf-8"))
         assert chapter["quiz"][0]["a"] == 1 and chapter["sources"][0]["u"] == "https://example.com/a" and chapter["words"][0]["w"] == "interest rate"
