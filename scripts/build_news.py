@@ -1,4 +1,4 @@
-"""News lessons: /news/ (the editions) and /news/<date>/ (the reader), in all 18 languages.
+"""News lessons: /news/ (the editions) and /news/<date>/ (the reader), in all 19 languages.
 
     python scripts/build_news.py --generate            # writes _data/news/<today>.json (needs OPENAI_API_KEY)
     python scripts/build_news.py --generate --date 2026-11-06

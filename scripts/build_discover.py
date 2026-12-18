@@ -3,7 +3,7 @@
     python scripts/build_discover.py --out /tmp/site [--export discover-export.json]
 
 The export comes from the bot (GET https://api.quizjet.app/public/discover/export, see
-quizjet-bot docs/decisions/2026-11-02-kesfet-web-yayini.md). The catalog page exists in all 18 site
+quizjet-bot docs/decisions/2026-11-02-kesfet-web-yayini.md). The catalog page exists in all 19 site
 languages (/discover/, /<route>/discover/) and shows the quizzes written in that language first; the
 others are one click away ("All languages"). A quiz has ONE page, in its own language: /<route>/q/<key>/,
 or /q/<key>/ (English interface) for English, for a language the site does not have and for an unknown one.

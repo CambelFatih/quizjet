@@ -12,6 +12,8 @@ import build_library
 import build_news
 import import_gutenberg as ig
 
+N = len(bd.LOCALES)  # site languages
+
 LONG_TITLE = "Hukukun Temel Kavramları Sınav Hazırlık 2 Başarılar Rüzgarın Sesinin (Q13) ve devamı"  # 82 characters
 EXPORT = {
     "generatedAtUtc": "2026-11-02T02:41:00Z",
@@ -81,7 +83,7 @@ def run() -> None:
             out = tmp_path / "site"
 
             message = bd.build(out, export)
-            assert "3 quizzes (18 languages; band: 25 plays, 7 players)" in message and "Skipped 1" in message, message
+            assert f"3 quizzes ({N} languages; band: 25 plays, 7 players)" in message and "Skipped 1" in message, message
 
             # URL segments are English: nothing else appears at the top of the tree, and the Turkish names the site
             # launched with hold nothing but redirects to the English address of the same page
@@ -135,7 +137,7 @@ def run() -> None:
             data = json.loads((out / "discover.json").read_text(encoding="utf-8"))
             assert data["count"] == 3 and data["items"][0]["startGroup"].endswith("?startgroup=good_key-1")
 
-            # every Discover page exists in all 18 languages and keeps the visitor in theirs
+            # every Discover page exists in all N languages and keeps the visitor in theirs
             tr_catalog = (out / "tr" / "discover" / "index.html").read_text(encoding="utf-8")
             assert '<html lang="tr" dir="ltr">' in tr_catalog and "<h1>Quiz&#x27;leri keşfet</h1>" in tr_catalog
             assert 'href="/tr/q/good_key-1/"' in tr_catalog and 'href="/q/good_key-1/"' not in tr_catalog
@@ -144,7 +146,7 @@ def run() -> None:
                     '<a class="brand nav-panel-brand" href="/tr/">') in tr_catalog and '<div class="nav-panel"><a class="brand' in tr_catalog, "phone menu panel"
             assert tr_catalog.split('<div class="nav-panel">')[1].count('<a href="/tr/discover/">') == 1
             assert tr_catalog.count("querySelectorAll('.nav-menu')") == 1
-            assert tr_catalog.count('rel="alternate" hreflang=') == 19, "18 languages + x-default"
+            assert tr_catalog.count('rel="alternate" hreflang=') == N + 1, "N languages + x-default"
             tr_quiz = (out / "tr" / "q" / "good_key-1" / "index.html").read_text(encoding="utf-8")
             assert 'href="/tr/discover/"' in tr_quiz and "Telegram&#x27;da özelden başlat" in tr_quiz and "Telegram grubunda başlat" in tr_quiz
             assert "Soru: 1 · AI ile hazırlandı · Oynanma: 3 · Oyuncu: 12" in tr_quiz
@@ -157,13 +159,13 @@ def run() -> None:
             assert " (EN)</a>" not in (out / "tr" / "index.html").read_text(encoding="utf-8")
             ar_quiz = (out / "ar" / "q" / "good_key-1" / "index.html").read_text(encoding="utf-8")
             assert '<html lang="ar" dir="rtl">' in ar_quiz and "→ " in ar_quiz, "RTL back arrow points right"
-            assert sum(1 for _ in out.rglob("q/good_key-1/index.html")) == 18
+            assert sum(1 for _ in out.rglob("q/good_key-1/index.html")) == N
             landing_tr = (out / "tr" / "index.html").read_text(encoding="utf-8")
             assert 'href="/tr/discover/"' in landing_tr and 'href="/discover/"' not in landing_tr
-            assert sitemap.count("<loc>") == 18 + 18 * (1 + 3) + 18 * (1 + len(build_books.load_books())) + 18 + 4 + len(bd.LEGAL_URLS), \
+            assert sitemap.count("<loc>") == N + N * (1 + 3) + N * (1 + len(build_books.load_books())) + N + 4 + len(bd.LEGAL_URLS), \
                 "landing + per language: catalog + 3 quizzes + shelf + each book + library, the 4 packs once, plus the legal pages"
             assert "https://quizjet.app/tr/q/good_key-1/" in sitemap and "https://quizjet.app/tr/privacy.html" in sitemap
-            assert "<lastmod>2026-10-30</lastmod>" in sitemap and sitemap.count("<lastmod>") == 18 * (1 + 3), "dates only where known"
+            assert "<lastmod>2026-10-30</lastmod>" in sitemap and sitemap.count("<lastmod>") == N * (1 + 3), "dates only where known"
 
             # the landing band shows the real count, in every language, with no placeholder left
             for landing in ("index.html", "tr/index.html", "ar/index.html"):
@@ -194,7 +196,7 @@ def run() -> None:
             assert "discover" not in bare_sitemap and "https://quizjet.app/tr/books/sherlock-holmes/" in bare_sitemap
 
             # Books: shelf + reader in every language, chapters published once and language-neutral
-            assert sum(1 for _ in bare.rglob("books/sherlock-holmes/index.html")) == 18
+            assert sum(1 for _ in bare.rglob("books/sherlock-holmes/index.html")) == N
             chapter = json.loads((bare / "books" / "sherlock-holmes" / "1.json").read_text(encoding="utf-8"))
             assert chapter["title"] == "A Scandal in Bohemia" and chapter["p"][0][0] == "To Sherlock Holmes she is always THE woman."
             assert not (bare / "tr" / "books" / "sherlock-holmes" / "1.json").exists()
@@ -248,7 +250,7 @@ def run() -> None:
 
 def check_by_language(tmp: Path) -> None:
     """The export says each quiz's language (bot decision 2026-11-08): one page per quiz, own language first."""
-    languages = {"good_key-1": "tr", "no_desc": "de-AT", "url_desc": "hi"}  # Turkish · German by its subtag · not a site language
+    languages = {"good_key-1": "tr", "no_desc": "de-AT", "url_desc": "ja"}  # Turkish · German by its subtag · not a site language
     items = [{**raw, "language": languages.get(raw["externalId"], "")} for raw in EXPORT["items"]]
     export = tmp / "lang-export.json"
     # and comes from a bot that sent no totals: the band keeps its count and drops the plays/players it cannot know
@@ -256,7 +258,7 @@ def check_by_language(tmp: Path) -> None:
     out = tmp / "lang-site"
 
     assert "3 quizzes (one page per quiz, in its own language; band: no bot totals, count only)" in bd.build(out, export)
-    # one page per quiz: Turkish under /tr/, German under /de/, Hindi under the English interface
+    # one page per quiz: Turkish under /tr/, German under /de/, Japanese under the English interface
     assert sum(1 for _ in out.rglob("good_key-1/index.html")) == 2, "the page and the redirect at /q/<key>/"
     tr_quiz = (out / "tr" / "q" / "good_key-1" / "index.html").read_text(encoding="utf-8")
     assert '<html lang="tr"' in tr_quiz and 'hreflang=' not in tr_quiz, "a single-language page names no alternates"
@@ -276,12 +278,12 @@ def check_by_language(tmp: Path) -> None:
     assert '<option value="own" disabled>Français (0)</option>' in fr_catalog and '<option value="all" selected>' in fr_catalog
     assert "Aucun quiz dans cette langue" in fr_catalog, "an empty language says so and shows every quiz"
     en_catalog = (out / "discover" / "index.html").read_text(encoding="utf-8")
-    assert "English (0)" in en_catalog, "Hindi is not English: an unknown or non-site language belongs to no catalog"
+    assert "English (0)" in en_catalog, "Japanese is not English: an unknown or non-site language belongs to no catalog"
 
     # sitemap: every catalog, each quiz once, never the redirect
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("/q/") == 3 and "https://quizjet.app/tr/q/good_key-1/" in sitemap and "https://quizjet.app/q/good_key-1/" not in sitemap
-    assert sitemap.count("/discover/</loc>") == 18
+    assert sitemap.count("/discover/</loc>") == N
     # the landing band counts the page's language and disappears where there is none
     assert ("Topluluk quiz&#x27;leri: 1" in (out / "tr" / "index.html").read_text(encoding="utf-8")
             or "Topluluk quiz'leri: 1" in (out / "tr" / "index.html").read_text(encoding="utf-8"))
@@ -292,7 +294,7 @@ def check_by_language(tmp: Path) -> None:
 
     # an owner correction wins over the export's language, but never turns an export without languages into one with
     bd.LANGUAGES_PATH.write_text('{"good_key-1": "hi", "no_desc": "en"}', encoding="utf-8")
-    assert {i["key"]: i["language"] for i in bd.load_catalog(export)[1]} == {"good_key-1": "hi", "no_desc": "en", "url_desc": "hi"}
+    assert {i["key"]: i["language"] for i in bd.load_catalog(export)[1]} == {"good_key-1": "hi", "no_desc": "en", "url_desc": "ja"}
     old = tmp / "old-export.json"
     old.write_text(json.dumps(EXPORT), encoding="utf-8")
     assert all(i["language"] == "" for i in bd.load_catalog(old)[1])
@@ -305,7 +307,7 @@ def check_library(out: Path) -> None:
     # the bot's start code for an imported pack; the value was computed by .NET (ShelfImportService.QuizIdFor →
     # ExternalKeyGenerator.Generate) for all 139 packs on 2026-11-15 and matched this function for every one
     assert build_library.telegram_key("en-the-beatles-pink-floyd-and-rock-s-early-days") == "B7cB0Xvm"
-    assert sum(1 for _ in out.rglob("library/index.html")) == 18
+    assert sum(1 for _ in out.rglob("library/index.html")) == N
     en = (out / "library" / "index.html").read_text(encoding="utf-8")
     assert '<li data-shelf="science" data-tab="trivia"><a href="#science">' in en, "shelves, then a section each"
     assert '<section class="lb-shelf" id="science" data-tab="trivia">' in en
@@ -356,7 +358,7 @@ def check_library(out: Path) -> None:
     assert "Web </script> Sayfaları" not in tr_pack and 'href="/tr/library/#general"' in tr_pack and "Burada çöz" in tr_pack
     assert not (out / "library" / "web-sayfalari").exists() and not (out / "tr" / "library" / "planets-and-moons").exists()
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "https://quizjet.app/tr/library/web-sayfalari/" in sitemap and sitemap.count("/library/</loc>") == 18
+    assert "https://quizjet.app/tr/library/web-sayfalari/" in sitemap and sitemap.count("/library/</loc>") == N
     landing = (out / "tr" / "index.html").read_text(encoding="utf-8")
     assert '<section class="discover-band band-library" id="library-band">' in landing and 'href="/tr/library/"' in landing
     assert "Kütüphaneyi aç" in landing, "the landing page has a Library card, like quizzes, books and news"
